@@ -207,8 +207,9 @@ test.describe('checkout retry', () => {
     expect(cartToken).toBeTruthy();
     const productDetail = await (await request.get(`${API}/api/products/${product.slug}/`)).json();
     const variant = productDetail.variants.find(
-      (item: { is_active: boolean }) => item.is_active,
+      (item: { is_active: boolean; available_stock: number }) => item.is_active && item.available_stock >= 1,
     );
+    expect(variant, 'the product needs a variant that is in stock').toBeTruthy();
     const changedCart = await request.post(`${API}/api/cart/items/`, {
       headers: { 'X-Cart-Token': cartToken! },
       data: { variant_id: variant.id, quantity: 1 },

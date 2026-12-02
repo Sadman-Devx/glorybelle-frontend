@@ -161,3 +161,25 @@ GET /api/accounts/first-purchase-discount/
    - Add item to cart → open drawer → should show discount banner
    - Register → cart banner changes to "Hai diritto al 10% di sconto"
    - Go to checkout → 10% applied automatically in order summary
+
+
+---
+
+## Environment variables and end-to-end tests
+
+Copy `.env.example` to `.env.local`. `NEXT_PUBLIC_*` values are **baked in at build time** — rebuild after changing them.
+Full release notes (behaviour changes, migrations, rollback) live in the backend repo: `docs/RELEASE_NOTES.md`.
+
+```bash
+npm ci
+npm run build
+
+# real-browser tests (Playwright). First time: npx playwright install chromium
+E2E_STRIPE_WEBHOOK_SECRET=whsec_xxx npx playwright test e2e/storefront.spec.ts      # cart, checkout, login, wishlist, newsletter
+npx playwright test e2e/api-refresh.spec.ts                                         # silent token refresh
+npx playwright test e2e/admin.spec.ts e2e/admin-orders.spec.ts                      # admin (needs E2E_ADMIN_* / E2E_VIEWER_* / E2E_ORDER_* , see the headers)
+```
+
+* Stripe.js is replaced by a stub inside the specs (no card and no internet needed); the Stripe **webhook** is delivered by the test itself with a correctly signed payload.
+* The login endpoint is rate limited (10/min per IP): wait a minute between two full runs.
+* Admin specs share one TOTP step file (`e2e/helpers/totp.ts`) because the API accepts a one-time code only once per 30 s.

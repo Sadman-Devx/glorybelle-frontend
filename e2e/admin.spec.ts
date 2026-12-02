@@ -1,4 +1,4 @@
-import { createHmac } from 'node:crypto';
+import { nextTotpCode } from './helpers/totp';
 import { expect, test, type Page } from '@playwright/test';
 
 const adminEmail = process.env.E2E_ADMIN_EMAIL;
@@ -7,42 +7,6 @@ const adminTotpSecret = process.env.E2E_ADMIN_TOTP_SECRET;
 const viewerEmail = process.env.E2E_VIEWER_EMAIL;
 const viewerPassword = process.env.E2E_VIEWER_PASSWORD;
 const viewerTotpSecret = process.env.E2E_VIEWER_TOTP_SECRET;
-const usedTotpSteps = new Map<string, number>();
-
-function decodeBase32(secret: string): Buffer {
-  const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
-  let bits = 0;
-  let value = 0;
-  const bytes: number[] = [];
-  for (const character of secret.replace(/[\s=-]/g, '').toUpperCase()) {
-    const digit = alphabet.indexOf(character);
-    if (digit < 0) throw new Error('E2E TOTP secret must be Base32.');
-    value = (value << 5) | digit;
-    bits += 5;
-    if (bits >= 8) {
-      bytes.push((value >>> (bits - 8)) & 0xff);
-      bits -= 8;
-    }
-  }
-  return Buffer.from(bytes);
-}
-
-async function nextTotpCode(secret: string): Promise<string> {
-  let step = Math.floor(Date.now() / 30_000);
-  const previous = usedTotpSteps.get(secret) ?? -1;
-  while (step <= previous) {
-    await new Promise((resolve) => setTimeout(resolve, 500));
-    step = Math.floor(Date.now() / 30_000);
-  }
-  usedTotpSteps.set(secret, step);
-  const counter = Buffer.alloc(8);
-  counter.writeBigUInt64BE(BigInt(step));
-  const digest = createHmac('sha1', decodeBase32(secret)).update(counter).digest();
-  const offset = digest[digest.length - 1] & 0x0f;
-  const binary = digest.readUInt32BE(offset) & 0x7fffffff;
-  return String(binary % 1_000_000).padStart(6, '0');
-}
-
 async function loginAs(
   page: Page,
   credentials: { email?: string; password?: string; totp?: string },
@@ -118,16 +82,23 @@ test('staff login requires and accepts a TOTP code', async ({ page }) => {
 });
 
 test('manager changes an order status', async ({ page }) => {
-  test.skip(!process.env.E2E_ORDER_NUMBER, 'Configura E2E_ORDER_NUMBER con un ordine pending di test.');
+  // A PAID order: the API only allows paid -> processing -> shipped -> delivered by hand
+  // ("pending -> paid" is done exclusively by the Stripe webhook after a real payment).
+  test.skip(!process.env.E2E_ORDER_NUMBER, 'Configura E2E_ORDER_NUMBER con un ordine pagato (status=paid) di test.');
   await loginAs(page, {
     email: adminEmail,
     password: adminPassword,
     totp: adminTotpSecret,
   });
   await page.goto(`/admin/ordini/${encodeURIComponent(process.env.E2E_ORDER_NUMBER!)}`);
-  await page.getByLabel('Aggiorna stato').selectOption('paid');
+  await expect(page.getByText(process.env.E2E_ORDER_NUMBER!).first()).toBeVisible();   // the order loaded
+  await page.getByLabel('Aggiorna stato').selectOption('processing');
   await page.getByRole('button', { name: 'Aggiorna stato' }).click();
-  await expect(page.getByText('Pagato').first()).toBeVisible();
+  await expect(page.getByText('In preparazione').first()).toBeVisible();
+
+  // …and it was really saved on the server, not just painted by the UI
+  await page.reload();
+  await expect(page.getByText('In preparazione').first()).toBeVisible();
 });
 
 test('paid test order cancellation requests a Stripe test-mode refund', async ({ page }) => {
@@ -151,6 +122,7 @@ test('paid test order cancellation requests a Stripe test-mode refund', async ({
 });
 
 test('manager uploads a product image', async ({ page }) => {
+  test.skip(!process.env.E2E_MEDIA_STORAGE, 'Richiede lo storage media (S3/MinIO/R2) configurato: imposta E2E_MEDIA_STORAGE=1.');
   await loginAs(page, {
     email: adminEmail,
     password: adminPassword,

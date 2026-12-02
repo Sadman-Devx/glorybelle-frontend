@@ -352,6 +352,7 @@ export default function AdminOrderDetailPage() {
               <div><dt>Metodo</dt><dd>{order.payment_method || '—'}</dd></div>
               <div><dt>Stato pagamento</dt><dd>{order.payment_status || (isPaid ? 'Pagato' : 'In attesa')}</dd></div>
               {order.paid_at && <div><dt>Pagato il</dt><dd>{formatAdminDate(order.paid_at, true)}</dd></div>}
+              {order.tracking_number && <div><dt>Tracking</dt><dd data-testid="order-tracking">{order.tracking_number}</dd></div>}
             </dl>
           </section>
 
