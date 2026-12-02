@@ -47,7 +47,7 @@ export default function CheckoutPage() {
   };
 
   return (
-    <div className="section">
+    <div>
       <div className={`container ${styles.checkout}`}>
         <div className={styles.formSection}>
           <h1 className={styles.title}>Checkout</h1>
