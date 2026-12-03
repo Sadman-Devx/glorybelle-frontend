@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useWishlist } from '@/lib/hooks/useWishlist';
+import { isCdnMedia } from '@/lib/media';
 import styles from './ProductCard.module.css';
 
 interface ProductCardProps {
@@ -20,11 +21,16 @@ interface ProductCardProps {
   onWishlistToggle?: () => void;
   onQuickView?: () => void;
   compact?: boolean;
+  /** Above-the-fold card: fetch the image right away instead of lazily. */
+  eager?: boolean;
 }
+
+// Card width: 2 columns on mobile, 3 on tablet, ~4 beside the filter sidebar on desktop.
+const GRID_SIZES = '(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 240px';
 
 export default function ProductCard({
   productId, name, slug, price, primaryImage, hoverImage, metalDisplay,
-  isWishlisted: isWishlistedProp = false, onWishlistToggle, onQuickView, compact = false,
+  isWishlisted: isWishlistedProp = false, onWishlistToggle, onQuickView, compact = false, eager = false,
 }: ProductCardProps) {
   const wishlist = useWishlist();
   const isWishlisted = productId !== undefined ? wishlist.productIds.has(productId) : isWishlistedProp;
@@ -64,17 +70,21 @@ export default function ProductCard({
               src={imgSrc}
               alt={name}
               fill
-              sizes={compact ? '220px' : '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw'}
+              sizes={compact ? '220px' : GRID_SIZES}
               className={`${styles.image} ${styles.imagePrimary} ${activeIdx === 1 ? styles.imageHidden : ''}`}
-              priority={!compact}
+              unoptimized={isCdnMedia(imgSrc)}
+              loading={eager ? 'eager' : 'lazy'}
+              fetchPriority={eager ? 'high' : 'auto'}
             />
             {hasSecondImage && (
               <Image
                 src={img2Src}
                 alt={`${name} - dettaglio`}
                 fill
-                sizes={compact ? '220px' : '(max-width: 767px) 100vw, (max-width: 1023px) 50vw, 33vw'}
+                sizes={compact ? '220px' : GRID_SIZES}
                 className={`${styles.image} ${styles.imageAlt} ${activeIdx === 1 ? styles.imageVisible : ''}`}
+                unoptimized={isCdnMedia(img2Src)}
+                fetchPriority="low"
               />
             )}
           </div>

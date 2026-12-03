@@ -66,25 +66,13 @@
 
 .gridWrap {
   min-width: 0;                    /* prevents grid blow-out on narrow screens */
+  transition: opacity var(--duration-card) ease;
 }
 
-/* Loading skeleton — same columns as ProductGrid */
-.skeletonGrid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: var(--grid-gap);
-}
-
-.skeletonCard {
-  aspect-ratio: 4 / 5;
-  background: linear-gradient(90deg, var(--ivory-2) 0%, var(--ivory) 50%, var(--ivory-2) 100%);
-  background-size: 200% 100%;
-  animation: shimmer 1.4s ease-in-out infinite;
-}
-
-@keyframes shimmer {
-  from { background-position: 200% 0; }
-  to { background-position: -200% 0; }
+/* While a filter / page change is loading, the previous grid stays visible but dimmed. */
+.gridPending {
+  opacity: 0.55;
+  pointer-events: none;
 }
 
 /* Tablet + mobile: sidebar is hidden by ProductFilters; show its pill trigger above the grid */
@@ -97,18 +85,13 @@
   .layout > button {
     justify-self: start;           /* trigger pill keeps its natural width */
   }
-  .skeletonGrid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 767px) {
   .page { padding: 32px 0 72px; }
 }
 
-@media (max-width: 575px) {
-  .skeletonGrid { grid-template-columns: 1fr; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .chip { transition: none; }
-  .skeletonCard { animation: none; }
+  .gridWrap { transition: none; }
 }

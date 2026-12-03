@@ -1,0 +1,71 @@
+/* =============================================================================
+   Shop pagination — same pill language as the filter chips (page.module.css):
+   --line-strong outline, --ink fill for the active/hovered state.
+   ============================================================================= */
+
+.nav {
+  display: flex;
+  justify-content: center;
+  padding-top: 48px;
+}
+
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.control {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  background: white;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background var(--duration-card) ease, color var(--duration-card) ease,
+    border-color var(--duration-card) ease;
+}
+
+a.control:hover {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--ivory);
+}
+
+.current {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: var(--ivory);
+}
+
+.disabled {
+  opacity: 0.35;
+}
+
+.gap {
+  min-width: 20px;
+  text-align: center;
+  color: var(--text-muted);
+}
+
+@media (max-width: 575px) {
+  .nav { padding-top: 36px; }
+  .control { min-width: 36px; height: 36px; padding: 0 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control { transition: none; }
+}

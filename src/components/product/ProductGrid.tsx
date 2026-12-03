@@ -29,6 +29,9 @@ const DEFAULT_ATELIER = {
   icon: 'ring' as const,
 };
 
+// The first grid row (4 cards on desktop) is above the fold: load those images eagerly.
+const EAGER_IMAGE_COUNT = 4;
+
 const ATELIER_INSERT_INDEX = 4;  // design.md §4.6 row 4 — interrupts the grid rhythm
 
 export default function ProductGrid({
@@ -131,6 +134,7 @@ export default function ProductGrid({
             metal={product.metal}
             metalDisplay={product.metal_display}
             onQuickView={() => onQuickView?.(product.slug)}
+            eager={i < EAGER_IMAGE_COUNT}
           />
           {showAtelierCta && i === ATELIER_INSERT_INDEX - 1 && (
             <AtelierCard
