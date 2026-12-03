@@ -1,7 +1,10 @@
 /* Product Grid */
+/* 4 columns on desktop, 3 on tablet, 2 on mobile. 24 cells per page (23 products +
+   the Atelier card) fill 6 / 8 / 12 complete rows. minmax(0,1fr) keeps every
+   column the same width whatever the card content. */
 .grid {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--grid-gap);
 }
 
@@ -114,10 +117,16 @@
 }
 
 @media (max-width: 1023px) {
-  .grid { grid-template-columns: repeat(2, 1fr); }
+  .grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 767px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
 }
 
 @media (max-width: 575px) {
-  .grid { grid-template-columns: 1fr; }
   .waitlistRow { flex-direction: column; }
 }

@@ -6,6 +6,8 @@
 
 .card {
   position: relative;
+  display: flex;
+  flex-direction: column;     /* cards in a grid row share one height; price sits at the bottom */
   background: white;
   border-radius: var(--radius-card);          /* 3px — grid card per design.md §4.6 */
   border: 1px solid var(--line);
@@ -36,6 +38,7 @@
    ============================================================================= */
 .mediaWrap {
   position: relative;
+  flex: 0 0 auto;
   overflow: hidden;
 }
 
@@ -215,6 +218,9 @@
    Body
    ============================================================================= */
 .body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
   padding: 14px 14px 18px;
 }
 
@@ -240,13 +246,20 @@
   line-height: 1.3;
   color: var(--ink);
   margin-bottom: 6px;
+  /* At most two lines, so one long name cannot make a card taller than its row. */
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .meta {
   display: flex;
+  flex-wrap: wrap;            /* narrow (2-column mobile) cards: price drops under the metal */
   justify-content: space-between;
   align-items: center;
-  gap: 8px;
+  gap: 2px 8px;
+  margin-top: auto;
 }
 
 .metal {

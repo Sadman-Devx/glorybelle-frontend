@@ -74,6 +74,8 @@ export interface ProductListItem {
   hover_image: string | null;
   available_metals: string[];
   min_price: string;
+  /** Cheapest / dearest active variant (sent by the list endpoint). */
+  price_range?: { min: string; max: string };
 }
 
 // ── Pagination ──
