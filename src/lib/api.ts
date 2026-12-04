@@ -1,5 +1,6 @@
 import type {
-  PaginatedResponse, Product, ProductListItem, Category, Cart, Order,
+  PaginatedResponse, Product, ProductFacet,
+  ProductListItem, Category, Cart, Order,
   User, Address, AuthTokens, WishlistItem, Review, CheckoutResponse, FirstPurchaseDiscount,
   EnquirySubmission, EnquirySubmissionResponse,
   PublicHeroImage, PublicInstagramGrid, PublicTestimonial,
@@ -337,6 +338,7 @@ export const catalog = {
     return apiFetch<PaginatedResponse<ProductListItem>>(`/api/products/${qs}`);
   },
   product: (slug: string) => apiFetch<Product>(`/api/products/${slug}/`),
+  facets: () => apiFetch<ProductFacet[]>('/api/products/facets/'),
 };
 
 /* ---------------------------------------------------------------------------

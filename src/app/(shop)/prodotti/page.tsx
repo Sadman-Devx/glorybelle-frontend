@@ -28,6 +28,8 @@ export default async function ShopPage({
       <ShopContent
         products={data.products}
         categories={data.categories}
+        facets={data.facets}
+        failed={data.failed}
         totalCount={data.totalCount}
         pageCount={data.pageCount}
         params={params}

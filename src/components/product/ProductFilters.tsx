@@ -1,53 +1,101 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import type { Category } from '@/lib/types';
+import type { Category, ProductFacet } from '@/lib/types';
+import { COMING_SOON, isComingSoon } from '@/lib/availability';
+import { DEFAULT_SORT, PRICE_PRESETS, parsePrice, type ShopParams } from '@/lib/shopQuery';
 import { lockBodyScroll } from '@/lib/scrollLock';
 import styles from './ProductFilters.module.css';
 
 interface ProductFiltersProps {
   categories: Category[];
-  activeCategory: string | null;
-  activeMetal: string | null;
-  onCategoryChange: (slug: string | null) => void;
-  onMetalChange: (metal: string | null) => void;
-  onSortChange: (sort: string) => void;
-  sort: string;
+  facets: ProductFacet[] | null;
+  params: ShopParams;
+  onChange: (patch: Partial<ShopParams>) => void;
+  onReset: () => void;
   /** When true, shows skeleton placeholders instead of the category list (during initial fetch). */
   loading?: boolean;
 }
 
-const METALS = [
+export const METALS = [
   { value: 'gold', label: 'Oro Giallo' },
   { value: 'rose', label: 'Oro Rosa' },
   { value: 'silver', label: 'Argento' },
 ];
 
-const SORTS = [
-  { value: '-created_at', label: 'Più recenti' },
-  { value: 'base_price', label: 'Prezzo crescente' },
-  { value: '-base_price', label: 'Prezzo decrescente' },
-  { value: 'name', label: 'Nome A-Z' },
+export const GEMS = [
+  { value: 'diamond', label: 'Diamante' },
+  { value: 'emerald', label: 'Smeraldo' },
+  { value: 'ruby', label: 'Rubino' },
+  { value: 'sapphire', label: 'Zaffiro' },
+  { value: 'amethyst', label: 'Ametista' },
 ];
 
-// Filters not yet launched — design.md §1.6: show disabled with "Prossimamente" tag,
-// don't hide them. This reads as intentional brand pacing, not a technical gap.
-const COMING_SOON_FILTERS = [
-  { label: 'Fascia di prezzo', tag: 'Prossimamente' },
-  { label: 'Pietra preziosa', tag: 'Prossimamente' },
+const SORTS = [
+  { value: '-created_at', label: 'Più recenti' },
+  { value: '-is_featured', label: 'In evidenza' },
+  { value: 'base_price', label: 'Prezzo: dal più basso' },
+  { value: '-base_price', label: 'Prezzo: dal più alto' },
+  { value: 'name', label: 'Nome A-Z' },
+  { value: '-name', label: 'Nome Z-A' },
 ];
+
+/** Min / max inputs. Re-mounted (via `key`) whenever the applied range changes. */
+function PriceForm({
+  minPrice,
+  maxPrice,
+  onApply,
+}: {
+  minPrice: number | null;
+  maxPrice: number | null;
+  onApply: (min: number | null, max: number | null) => void;
+}) {
+  const [min, setMin] = useState(minPrice?.toString() ?? '');
+  const [max, setMax] = useState(maxPrice?.toString() ?? '');
+
+  return (
+    <form
+      className={styles.priceForm}
+      onSubmit={(e) => {
+        e.preventDefault();
+        let low = parsePrice(min);
+        let high = parsePrice(max);
+        if (low !== null && high !== null && low > high) [low, high] = [high, low];
+        onApply(low, high);
+      }}
+    >
+      {[
+        { label: 'Min €', name: 'Prezzo minimo in euro', value: min, set: setMin },
+        { label: 'Max €', name: 'Prezzo massimo in euro', value: max, set: setMax },
+      ].map((field) => (
+        <input
+          key={field.label}
+          type="text"
+          inputMode="numeric"
+          maxLength={7}
+          className={styles.priceInput}
+          placeholder={field.label}
+          aria-label={field.name}
+          value={field.value}
+          onChange={(e) => field.set(e.target.value.replace(/\D/g, ''))}
+        />
+      ))}
+      <button type="submit" className={styles.priceApply}>Applica</button>
+    </form>
+  );
+}
 
 export default function ProductFilters({
   categories,
-  activeCategory,
-  activeMetal,
-  onCategoryChange,
-  onMetalChange,
-  onSortChange,
-  sort,
+  facets,
+  params,
+  onChange,
+  onReset,
   loading = false,
 }: ProductFiltersProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { category, metal, gem, minPrice, maxPrice, sort } = params;
+  const hasPrice = minPrice !== null || maxPrice !== null;
 
   // Lock page scroll + ESC to close while the mobile bottom-sheet is open
   useEffect(() => {
@@ -65,11 +113,22 @@ export default function ProductFilters({
 
   // Active filter count — shown as a pill badge on the mobile trigger ("Filtra (2)")
   // per design.md §1.3.1 step 1.
-  const activeCount = [
-    activeCategory,
-    activeMetal,
-    sort !== '-created_at' ? sort : null,
-  ].filter(Boolean).length;
+  const activeCount = [category, metal, gem, hasPrice, sort !== DEFAULT_SORT].filter(Boolean).length;
+
+  const option = (key: string, label: string, active: boolean, soon: boolean, onClick: () => void) => (
+    <button
+      key={key}
+      className={`${styles.filterBtn} ${active ? styles.active : ''} ${soon ? styles.soon : ''}`}
+      onClick={onClick}
+      aria-pressed={active}
+    >
+      {label}
+      {soon && <span className={styles.comingSoon}>{COMING_SOON}</span>}
+    </button>
+  );
+
+  // Nothing on sale for this category / metal / gem → a price range is meaningless.
+  const priceUnavailable = !hasPrice && isComingSoon(facets, params);
 
   const filterContent = (
     <>
@@ -86,21 +145,11 @@ export default function ProductFilters({
           </>
         ) : (
           <>
-            <button
-              className={`${styles.filterBtn} ${!activeCategory ? styles.active : ''}`}
-              onClick={() => onCategoryChange(null)}
-            >
-              Tutte
-            </button>
-            {categories.map((cat) => (
-              <button
-                key={cat.slug}
-                className={`${styles.filterBtn} ${activeCategory === cat.slug ? styles.active : ''}`}
-                onClick={() => onCategoryChange(cat.slug)}
-              >
-                {cat.name}
-              </button>
-            ))}
+            {option('all', 'Tutte', !category, false, () => onChange({ category: null }))}
+            {categories.map((cat) =>
+              option(cat.slug, cat.name, category === cat.slug, isComingSoon(facets, { category: cat.slug }),
+                () => onChange({ category: cat.slug })),
+            )}
           </>
         )}
       </div>
@@ -108,46 +157,53 @@ export default function ProductFilters({
       {/* Metal */}
       <div className={styles.filterGroup}>
         <h4 className={styles.filterTitle}>Metallo</h4>
-        <button
-          className={`${styles.filterBtn} ${!activeMetal ? styles.active : ''}`}
-          onClick={() => onMetalChange(null)}
-        >
-          Tutti
-        </button>
-        {METALS.map((m) => (
-          <button
-            key={m.value}
-            className={`${styles.filterBtn} ${activeMetal === m.value ? styles.active : ''}`}
-            onClick={() => onMetalChange(m.value)}
-          >
-            {m.label}
-          </button>
-        ))}
+        {option('all', 'Tutti', !metal, false, () => onChange({ metal: null }))}
+        {METALS.map((m) =>
+          option(m.value, m.label, metal === m.value, isComingSoon(facets, { category, metal: m.value }),
+            () => onChange({ metal: m.value })),
+        )}
+      </div>
+
+      {/* Price range */}
+      <div className={styles.filterGroup}>
+        <h4 className={styles.filterTitle}>
+          Fascia di prezzo
+          {priceUnavailable && <span className={styles.comingSoon}>{COMING_SOON}</span>}
+        </h4>
+        {!priceUnavailable && (
+          <>
+            {option('all', 'Tutti i prezzi', !hasPrice, false, () => onChange({ minPrice: null, maxPrice: null }))}
+            {PRICE_PRESETS.map((p) =>
+              option(p.label, p.label, minPrice === p.min && maxPrice === p.max, false,
+                () => onChange({ minPrice: p.min, maxPrice: p.max })),
+            )}
+            <PriceForm
+              key={`${minPrice}-${maxPrice}`}
+              minPrice={minPrice}
+              maxPrice={maxPrice}
+              onApply={(min, max) => onChange({ minPrice: min, maxPrice: max })}
+            />
+          </>
+        )}
+      </div>
+
+      {/* Gemstone */}
+      <div className={styles.filterGroup}>
+        <h4 className={styles.filterTitle}>Pietra preziosa</h4>
+        {option('all', 'Tutte', !gem, false, () => onChange({ gem: null }))}
+        {GEMS.map((g) =>
+          option(g.value, g.label, gem === g.value, isComingSoon(facets, { category, metal, gem: g.value }),
+            () => onChange({ gem: g.value })),
+        )}
       </div>
 
       {/* Sort */}
       <div className={styles.filterGroup}>
         <h4 className={styles.filterTitle}>Ordina per</h4>
-        {SORTS.map((s) => (
-          <button
-            key={s.value}
-            className={`${styles.filterBtn} ${sort === s.value ? styles.active : ''}`}
-            onClick={() => onSortChange(s.value)}
-          >
-            {s.label}
-          </button>
-        ))}
+        {SORTS.map((s) =>
+          option(s.value, s.label, sort === s.value, false, () => onChange({ sort: s.value })),
+        )}
       </div>
-
-      {/* Coming Soon filters — design.md §1.6: disabled, not hidden */}
-      {COMING_SOON_FILTERS.map((f) => (
-        <div key={f.label} className={styles.filterGroup}>
-          <h4 className={`${styles.filterTitle} ${styles.disabled}`}>
-            {f.label}
-            <span className={styles.comingSoon}>{f.tag}</span>
-          </h4>
-        </div>
-      ))}
     </>
   );
 
@@ -212,11 +268,7 @@ export default function ProductFilters({
             <div className={styles.sheetFooter}>
               <button
                 className={styles.clearAll}
-                onClick={() => {
-                  onCategoryChange(null);
-                  onMetalChange(null);
-                  onSortChange('-created_at');
-                }}
+                onClick={onReset}
                 disabled={activeCount === 0}
               >
                 Cancella tutto

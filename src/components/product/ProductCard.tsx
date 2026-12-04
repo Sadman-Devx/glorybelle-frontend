@@ -45,6 +45,9 @@ export default function ProductCard({
   const [pinnedImage, setPinnedImage] = useState<0 | 1>(0);
   const [isHovering, setIsHovering] = useState(false);
   const hasSecondImage = !!hoverImage;
+  // Product published without a photo (or the file is missing): say so instead
+  // of showing a broken image. Keyed by URL so a new photo is tried again.
+  const [brokenSrc, setBrokenSrc] = useState<string | null>(null);
 
   const cardClass = compact ? `${styles.card} ${styles.compact}` : styles.card;
   const fallbackSrc = `/products/${slug}.jpg`;
@@ -66,16 +69,21 @@ export default function ProductCard({
       <div className={styles.mediaWrap}>
         <Link href={`/prodotti/${slug}`} className={styles.mediaLink}>
           <div className={styles.imageStack}>
-            <Image
-              src={imgSrc}
-              alt={name}
-              fill
-              sizes={compact ? '220px' : GRID_SIZES}
-              className={`${styles.image} ${styles.imagePrimary} ${activeIdx === 1 ? styles.imageHidden : ''}`}
-              unoptimized={isCdnMedia(imgSrc)}
-              loading={eager ? 'eager' : 'lazy'}
-              fetchPriority={eager ? 'high' : 'auto'}
-            />
+            {brokenSrc === imgSrc ? (
+              <span className={styles.noPhoto}>Foto in arrivo</span>
+            ) : (
+              <Image
+                src={imgSrc}
+                onError={() => setBrokenSrc(imgSrc)}
+                alt={name}
+                fill
+                sizes={compact ? '220px' : GRID_SIZES}
+                className={`${styles.image} ${styles.imagePrimary} ${activeIdx === 1 ? styles.imageHidden : ''}`}
+                unoptimized={isCdnMedia(imgSrc)}
+                loading={eager ? 'eager' : 'lazy'}
+                fetchPriority={eager ? 'high' : 'auto'}
+              />
+            )}
             {hasSecondImage && (
               <Image
                 src={img2Src}

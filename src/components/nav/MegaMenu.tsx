@@ -3,6 +3,9 @@
 import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+import { COMING_SOON, isComingSoon } from '@/lib/availability';
+import { useAvailability } from '@/lib/hooks/useAvailability';
+import { PRICE_PRESETS } from '@/lib/shopQuery';
 import styles from './MegaMenu.module.css';
 
 interface MegaMenuProps {
@@ -21,12 +24,6 @@ const METALS = [
   { slug: 'silver', label: 'Argento 925' },
 ];
 
-const PRICE_BUCKETS = [
-  { max: '100', label: 'Sotto €100' },
-  { min: '100', max: '200', label: '€100 – €200' },
-  { min: '200', label: 'Oltre €200' },
-];
-
 const PROMO_IMAGES: Record<string, string> = {
   anelli: '/collections/anelli.jpg',
   collane: '/collections/collane.jpg',
@@ -43,14 +40,16 @@ export default function MegaMenu({
   const router = useRouter();
   const menuRef = useRef<HTMLDivElement>(null);
   const [searchQuery, setSearchQuery] = useState('');
+  const facets = useAvailability(isOpen);
+  const categorySoon = isComingSoon(facets, { category: categorySlug });
 
   // Build a filter URL for a specific metal + category combo
-  const buildUrl = (metal?: string, price?: { min?: string; max?: string }) => {
+  const buildUrl = (metal?: string, price?: { min: number | null; max: number | null }) => {
     const params = new URLSearchParams();
     params.set('category', categorySlug);
     if (metal) params.set('metal', metal);
-    if (price?.min) params.set('min_price', price.min);
-    if (price?.max) params.set('max_price', price.max);
+    if (price && price.min !== null) params.set('min_price', String(price.min));
+    if (price && price.max !== null) params.set('max_price', String(price.max));
     return `/prodotti?${params.toString()}`;
   };
 
@@ -126,6 +125,9 @@ export default function MegaMenu({
                   >
                     <span className={styles.swatch} data-metal={m.slug} aria-hidden="true" />
                     {m.label}
+                    {isComingSoon(facets, { category: categorySlug, metal: m.slug }) && (
+                      <span className={styles.soon}>{COMING_SOON}</span>
+                    )}
                   </Link>
                 </li>
               ))}
@@ -135,19 +137,19 @@ export default function MegaMenu({
           {/* Column 3 — By price */}
           <div className={styles.col}>
             <h5 className={styles.colTitle}>Per Prezzo</h5>
-            <ul className={styles.linkList}>
-              {PRICE_BUCKETS.map((p, i) => (
-                <li key={i}>
-                  <Link
-                    href={buildUrl(undefined, p)}
-                    className={styles.link}
-                    onClick={onClose}
-                  >
-                    {p.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
+            {categorySoon ? (
+              <span className={styles.soon}>{COMING_SOON}</span>
+            ) : (
+              <ul className={styles.linkList}>
+                {PRICE_PRESETS.map((p) => (
+                  <li key={p.label}>
+                    <Link href={buildUrl(undefined, p)} className={styles.link} onClick={onClose}>
+                      {p.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           {/* Column 4 — Promo image */}
@@ -160,7 +162,7 @@ export default function MegaMenu({
             >
               <div className={styles.promoOverlay} />
               <div className={styles.promoText}>
-                <span className={styles.promoEyebrow}>Novità</span>
+                <span className={styles.promoEyebrow}>{categorySoon ? COMING_SOON : 'Novità'}</span>
                 <h4 className={styles.promoTitle}>Collezione {categoryLabel}</h4>
                 <span className={styles.promoCta}>Esplora →</span>
               </div>

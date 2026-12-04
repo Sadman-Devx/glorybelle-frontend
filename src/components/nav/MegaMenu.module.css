@@ -243,3 +243,15 @@
   .promoCard,
   .link { transition: none; }
 }
+
+.soon {
+  margin-left: 8px;
+  padding: 2px 7px;
+  border-radius: 2px;
+  background: rgba(185, 146, 79, 0.12);
+  color: var(--gold-deep);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}

@@ -2,10 +2,11 @@
 
 import { useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Category, ProductListItem } from '@/lib/types';
-import { buildShopHref, type ShopParams } from '@/lib/shopQuery';
+import type { Category, ProductFacet, ProductListItem } from '@/lib/types';
+import { isComingSoon } from '@/lib/availability';
+import { buildShopHref, DEFAULT_SORT, type ShopParams } from '@/lib/shopQuery';
 import ProductGrid from '@/components/product/ProductGrid';
-import ProductFilters from '@/components/product/ProductFilters';
+import ProductFilters, { GEMS, METALS } from '@/components/product/ProductFilters';
 import Pagination from '@/components/product/Pagination';
 import QuickViewModal from '@/components/product/QuickViewModal';
 import styles from './page.module.css';
@@ -13,6 +14,8 @@ import styles from './page.module.css';
 interface ShopContentProps {
   products: ProductListItem[];
   categories: Category[];
+  facets: ProductFacet[] | null;
+  failed: boolean;
   totalCount: number;
   pageCount: number;
   params: ShopParams;
@@ -27,6 +30,8 @@ interface ShopContentProps {
 export default function ShopContent({
   products,
   categories,
+  facets,
+  failed,
   totalCount,
   pageCount,
   params,
@@ -44,16 +49,28 @@ export default function ShopContent({
   // Changing any filter or the sort order always returns to the first page.
   const change = (patch: Partial<ShopParams>) => go(buildShopHref({ ...params, ...patch, page: 1 }));
 
+  const categoryName = params.category
+    ? categories.find((c) => c.slug === params.category)?.name || params.category
+    : null;
+  const metalName = METALS.find((m) => m.value === params.metal)?.label ?? null;
+  const gemName = GEMS.find((g) => g.value === params.gem)?.label ?? null;
+  const hasPrice = params.minPrice !== null || params.maxPrice !== null;
+  const priceName = !hasPrice
+    ? null
+    : params.minPrice === null
+      ? `Fino a €${params.maxPrice}`
+      : params.maxPrice === null
+        ? `Da €${params.minPrice}`
+        : `€${params.minPrice} – €${params.maxPrice}`;
+
   const activeFilters = [
-    params.category && {
-      key: 'category' as const,
-      label: categories.find((c) => c.slug === params.category)?.name || params.category,
-    },
-    params.metal && {
-      key: 'metal' as const,
-      label: params.metal === 'gold' ? 'Oro Giallo' : params.metal === 'rose' ? 'Oro Rosa' : 'Argento',
-    },
-  ].filter(Boolean) as { key: 'category' | 'metal'; label: string }[];
+    categoryName && { key: 'category', label: categoryName, patch: { category: null } },
+    metalName && { key: 'metal', label: metalName, patch: { metal: null } },
+    gemName && { key: 'gem', label: gemName, patch: { gem: null } },
+    priceName && { key: 'price', label: priceName, patch: { minPrice: null, maxPrice: null } },
+  ].filter(Boolean) as { key: string; label: string; patch: Partial<ShopParams> }[];
+
+  const comingSoon = !failed && isComingSoon(facets, params);
 
   const countLabel = isPending
     ? 'Caricamento…'
@@ -72,7 +89,7 @@ export default function ShopContent({
             <button
               key={f.key}
               className={styles.chip}
-              onClick={() => change({ [f.key]: null })}
+              onClick={() => change(f.patch)}
               aria-label={`Rimuovi filtro: ${f.label}`}
             >
               {f.label}
@@ -88,12 +105,12 @@ export default function ShopContent({
       <div className={styles.layout}>
         <ProductFilters
           categories={categories}
-          activeCategory={params.category}
-          activeMetal={params.metal}
-          onCategoryChange={(v) => change({ category: v })}
-          onMetalChange={(v) => change({ metal: v })}
-          onSortChange={(v) => change({ sort: v })}
-          sort={params.sort}
+          facets={facets}
+          params={params}
+          onChange={change}
+          onReset={() =>
+            change({ category: null, metal: null, gem: null, minPrice: null, maxPrice: null, sort: DEFAULT_SORT })
+          }
         />
         <div
           className={`${styles.gridWrap} ${isPending ? styles.gridPending : ''}`}
@@ -102,6 +119,14 @@ export default function ShopContent({
           <ProductGrid
             products={products}
             activeCategory={params.category || undefined}
+            emptyState={{
+              failed,
+              comingSoon,
+              selectionName: [categoryName, metalName, gemName].filter(Boolean).join(' · '),
+              hasPrice,
+              onClearPrice: () => change({ minPrice: null, maxPrice: null }),
+              onRetry: () => startTransition(() => router.refresh()),
+            }}
             onQuickView={(slug) => setQuickViewSlug(slug)}
           />
           <Pagination

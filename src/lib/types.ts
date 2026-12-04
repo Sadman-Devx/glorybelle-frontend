@@ -270,3 +270,13 @@ export interface EnquirySubmission {
 export interface EnquirySubmissionResponse {
   message: string;
 }
+
+/** One available category / metal / gem combination (/api/products/facets/). */
+export interface ProductFacet {
+  category: string;
+  metal: string;
+  gem: string;
+  count: number;
+  min_price: string;
+  max_price: string;
+}

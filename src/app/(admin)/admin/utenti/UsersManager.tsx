@@ -226,10 +226,13 @@ export default function UsersManager() {
               autoComplete="email"
               value={invite.email}
               disabled={pending}
-              onChange={(event) => setInvite((value) => ({
-                ...value,
-                email: event.currentTarget.value,
-              }))}
+              onChange={(event) => {
+                const next = event.currentTarget.value;
+                setInvite((value) => ({
+                  ...value,
+                  email: next,
+                }));
+              }}
             />
           </label>
           <label className={styles.field}>
@@ -240,10 +243,13 @@ export default function UsersManager() {
               autoComplete="given-name"
               value={invite.first_name}
               disabled={pending}
-              onChange={(event) => setInvite((value) => ({
-                ...value,
-                first_name: event.currentTarget.value,
-              }))}
+              onChange={(event) => {
+                const next = event.currentTarget.value;
+                setInvite((value) => ({
+                  ...value,
+                  first_name: next,
+                }));
+              }}
             />
           </label>
           <label className={styles.field}>
@@ -254,10 +260,13 @@ export default function UsersManager() {
               autoComplete="family-name"
               value={invite.last_name}
               disabled={pending}
-              onChange={(event) => setInvite((value) => ({
-                ...value,
-                last_name: event.currentTarget.value,
-              }))}
+              onChange={(event) => {
+                const next = event.currentTarget.value;
+                setInvite((value) => ({
+                  ...value,
+                  last_name: next,
+                }));
+              }}
             />
           </label>
           <label className={styles.field}>
@@ -265,10 +274,13 @@ export default function UsersManager() {
             <select
               value={invite.role}
               disabled={pending}
-              onChange={(event) => setInvite((value) => ({
-                ...value,
-                role: event.currentTarget.value === 'viewer' ? 'viewer' : 'manager',
-              }))}
+              onChange={(event) => {
+                const next = event.currentTarget.value;
+                setInvite((value) => ({
+                  ...value,
+                  role: next === 'viewer' ? 'viewer' : 'manager',
+                }));
+              }}
             >
               <option value="manager">Manager</option>
               <option value="viewer">Viewer</option>
@@ -349,13 +361,16 @@ export default function UsersManager() {
                             <select
                               value={roleDrafts[staffUser.id] ?? ''}
                               disabled={pendingUserId === staffUser.id}
-                              onChange={(event) => setRoleDrafts((value) => ({
-                                ...value,
-                                [staffUser.id]: event.currentTarget.value === 'manager'
-                                  || event.currentTarget.value === 'viewer'
-                                  ? event.currentTarget.value
-                                  : '',
-                              }))}
+                              onChange={(event) => {
+                                const next = event.currentTarget.value;
+                                setRoleDrafts((value) => ({
+                                  ...value,
+                                  [staffUser.id]: next === 'manager'
+                                    || next === 'viewer'
+                                    ? next
+                                    : '',
+                                }));
+                              }}
                               aria-label={`Ruolo per ${staffUser.email}`}
                             >
                               <option value="">Seleziona ruolo</option>

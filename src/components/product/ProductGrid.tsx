@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
 import { Fragment } from 'react';
 import ProductCard from './ProductCard';
 import AtelierCard from './AtelierCard';
+import EmptyState, { type EmptyStateProps } from './EmptyState';
 import type { ProductListItem } from '@/lib/types';
 import styles from './ProductGrid.module.css';
 
@@ -14,6 +14,8 @@ interface ProductGridProps {
   showAtelierCta?: boolean;
   /** Active category slug — picks a matching Atelier CTA variant. */
   activeCategory?: string;
+  /** Why the grid is empty (only used when there are no products). */
+  emptyState: EmptyStateProps;
 }
 
 // Atelier "create your own" CTA variants — picked based on active category.
@@ -39,82 +41,10 @@ export default function ProductGrid({
   onQuickView,
   showAtelierCta = true,
   activeCategory,
+  emptyState,
 }: ProductGridProps) {
-  const [email, setEmail] = useState('');
-  const [submitted, setSubmitted] = useState(false);
-
-  // ── Empty state (design.md §1.6 — branded "coming soon", never generic 404) ──
   if (products.length === 0) {
-    const heading = activeCategory
-      ? `La collezione ${activeCategory} sta arrivando`
-      : 'Nessun gioiello corrisponde a questi filtri';
-    const subline = activeCategory
-      ? 'Stiamo lavorando a qualcosa di speciale.'
-      : 'Prova a rimuovere uno dei filtri attivi.';
-
-    return (
-      <div className={styles.empty} role="status">
-        <svg
-          className={styles.emptyIcon}
-          width="64"
-          height="64"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <circle cx="12" cy="14" r="7" />
-          <polygon points="12,3 15,8 9,8" />
-        </svg>
-        <h3 className={styles.emptyTitle}>{heading}</h3>
-        <p className={styles.emptyDesc}>{subline}</p>
-
-        {!activeCategory && (
-          <p className={styles.emptyHint}>
-            Oppure{' '}
-            <button className={styles.emptyLink} onClick={() => window.history.back()}>
-              torna alla collezione precedente
-            </button>
-            .
-          </p>
-        )}
-
-        {activeCategory && (
-          <form
-            className={styles.waitlist}
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (email) setSubmitted(true);
-            }}
-          >
-            <label htmlFor="waitlist-email" className={styles.waitlistLabel}>
-              Avvisami quando sarà disponibile
-            </label>
-            {submitted ? (
-              <p className={styles.waitlistSuccess} role="status">
-                Grazie — ti scriveremo non appena la collezione sarà pronta.
-              </p>
-            ) : (
-              <div className={styles.waitlistRow}>
-                <input
-                  id="waitlist-email"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder="tuaemail@esempio.it"
-                  className={styles.waitlistInput}
-                />
-                <button type="submit" className={styles.waitlistBtn}>Avvisami</button>
-              </div>
-            )}
-          </form>
-        )}
-      </div>
-    );
+    return <EmptyState key={emptyState.selectionName} {...emptyState} />;
   }
 
   // ── Pick Atelier CTA variant ──

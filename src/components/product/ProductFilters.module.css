@@ -56,12 +56,7 @@
   gap: 8px;
 }
 
-/* Disabled / coming-soon titles — design.md §1.6 */
-.filterTitle.disabled {
-  opacity: 0.4;
-  pointer-events: none;
-}
-
+/* Coming-soon tag — design.md §1.6 */
 .comingSoon {
   font-family: var(--font-body);
   font-size: 10px;
@@ -106,6 +101,62 @@
   background: var(--ink);
   color: var(--ivory);
 }
+
+/* An option with nothing on sale yet: still clickable, opens the coming-soon page */
+.filterBtn.soon {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.filterBtn.soon:not(.active) {
+  color: var(--text-muted);
+}
+
+.filterBtn.soon.active .comingSoon {
+  color: var(--gold-light);
+}
+
+/* ── Custom price range ── */
+.priceForm {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.priceInput {
+  min-width: 0;
+  width: 100%;
+  padding: 9px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-card);
+  background: white;
+  font-family: var(--font-body);
+  font-size: 13px;
+  color: var(--ink);
+}
+
+.priceInput:focus {
+  outline: none;
+  border-color: var(--gold);
+}
+
+.priceApply {
+  grid-column: 1 / -1;
+  padding: 9px 12px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: var(--emerald-deep);
+  color: var(--ivory);
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.priceApply:hover { background: var(--ink); }
 
 /* ── Skeleton placeholders — design.md §1.7 (soft ivory pulsing, NOT gray) ── */
 .skeletonLine {

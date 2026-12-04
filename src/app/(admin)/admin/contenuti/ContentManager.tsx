@@ -609,10 +609,11 @@ function TestimonialsEditor({ canWrite }: { canWrite: boolean }) {
                 maxLength={120}
                 value={newDraft.name}
                 disabled={pending}
-                onChange={(event) => setNewDraft((draft) => ({
-                  ...draft,
-                  name: event.currentTarget.value,
-                }))}
+                onChange={(event) => {
+                  // Read now: currentTarget is already null when the updater runs.
+                  const { value } = event.currentTarget;
+                  setNewDraft((draft) => ({ ...draft, name: value }));
+                }}
               />
             </label>
             <label className={styles.field}>
@@ -623,10 +624,11 @@ function TestimonialsEditor({ canWrite }: { canWrite: boolean }) {
                 rows={4}
                 value={newDraft.quote}
                 disabled={pending}
-                onChange={(event) => setNewDraft((draft) => ({
-                  ...draft,
-                  quote: event.currentTarget.value,
-                }))}
+                onChange={(event) => {
+                  // Read now: currentTarget is already null when the updater runs.
+                  const { value } = event.currentTarget;
+                  setNewDraft((draft) => ({ ...draft, quote: value }));
+                }}
               />
             </label>
           </div>
@@ -641,10 +643,10 @@ function TestimonialsEditor({ canWrite }: { canWrite: boolean }) {
               type="checkbox"
               checked={newDraft.active}
               disabled={pending}
-              onChange={(event) => setNewDraft((draft) => ({
-                ...draft,
-                active: event.currentTarget.checked,
-              }))}
+              onChange={(event) => {
+                const { checked } = event.currentTarget;
+                setNewDraft((draft) => ({ ...draft, active: checked }));
+              }}
             />
             <span>Pubblica sul sito</span>
           </label>

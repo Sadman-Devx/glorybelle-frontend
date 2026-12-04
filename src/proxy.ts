@@ -1,6 +1,32 @@
 import { randomBytes } from 'node:crypto';
 import { NextRequest, NextResponse } from 'next/server';
 
+function originOf(value: string | undefined): string | null {
+  try {
+    const url = new URL(value ?? '');
+    return url.protocol === 'https:' || url.protocol === 'http:' ? url.origin : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Admin images are uploaded by the browser straight to the media storage, so the
+ * admin CSP must allow exactly that origin (and show images served from it).
+ */
+function adminMediaSources(): { upload: string; images: string } {
+  // In development the Django server also stores the uploads.
+  const devApi = process.env.NODE_ENV === 'production'
+    ? null
+    : originOf(process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000');
+  const join = (...origins: (string | null)[]) =>
+    [...new Set(origins.filter(Boolean))].map((origin) => ` ${origin}`).join('');
+  return {
+    upload: join(originOf(process.env.ADMIN_MEDIA_UPLOAD_ORIGIN), devApi),
+    images: join(originOf(process.env.NEXT_PUBLIC_MEDIA_BASE_URL), devApi),
+  };
+}
+
 /**
  * GLORYBELLE — proxy.ts (Next 16 name for the former middleware.ts)
  * P1 fix #23 — handle route renames /shop → /prodotti (and /shop/{slug} → /prodotti/{slug}).
@@ -28,13 +54,14 @@ export function proxy(request: NextRequest) {
 
   if (pathname === '/admin' || pathname.startsWith('/admin/')) {
     const nonce = randomBytes(16).toString('base64');
+    const media = adminMediaSources();
     const contentSecurityPolicy = [
       "default-src 'self'",
       `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'`,
       "style-src 'self' 'unsafe-inline'",
-      "img-src 'self' data: blob: https:",
+      `img-src 'self' data: blob: https:${media.images}`,
       "font-src 'self' data:",
-      "connect-src 'self'",
+      `connect-src 'self'${media.upload}`,
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",

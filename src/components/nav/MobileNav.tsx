@@ -4,6 +4,8 @@ import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { lockBodyScroll } from '@/lib/scrollLock';
+import { COMING_SOON, isComingSoon, type Selection } from '@/lib/availability';
+import { useAvailability } from '@/lib/hooks/useAvailability';
 import styles from './MobileNav.module.css';
 
 interface MobileNavProps {
@@ -11,23 +13,33 @@ interface MobileNavProps {
   onClose: () => void;
 }
 
-const NAV_LINKS = [
+interface NavLink {
+  href: string;
+  label: string;
+  /** Set for links that can be "coming soon". */
+  selection?: Selection;
+}
+
+const NAV_LINKS: NavLink[] = [
   { href: '/prodotti', label: 'Tutti i gioielli' },
-  { href: '/prodotti?category=anelli', label: 'Anelli' },
-  { href: '/prodotti?category=collane', label: 'Collane' },
-  { href: '/prodotti?category=orecchini', label: 'Orecchini' },
-  { href: '/prodotti?category=bracciali', label: 'Bracciali' },
+  { href: '/prodotti?category=anelli', label: 'Anelli', selection: { category: 'anelli' } },
+  { href: '/prodotti?category=collane', label: 'Collane', selection: { category: 'collane' } },
+  { href: '/prodotti?category=orecchini', label: 'Orecchini', selection: { category: 'orecchini' } },
+  { href: '/prodotti?category=bracciali', label: 'Bracciali', selection: { category: 'bracciali' } },
 ];
 
-const METAL_LINKS = [
-  { href: '/prodotti?metal=gold', label: 'Oro Giallo' },
-  { href: '/prodotti?metal=rose', label: 'Oro Rosa' },
-  { href: '/prodotti?metal=silver', label: 'Argento 925' },
+const METAL_LINKS: NavLink[] = [
+  { href: '/prodotti?metal=gold', label: 'Oro Giallo', selection: { metal: 'gold' } },
+  { href: '/prodotti?metal=rose', label: 'Oro Rosa', selection: { metal: 'rose' } },
+  { href: '/prodotti?metal=silver', label: 'Argento 925', selection: { metal: 'silver' } },
 ];
 
 export default function MobileNav({ open, onClose }: MobileNavProps) {
   const pathname = usePathname();
   const [openSection, setOpenSection] = useState<string | null>('categories');
+  const facets = useAvailability(open);
+  const soonTag = (selection?: Selection) =>
+    selection && isComingSoon(facets, selection) ? <span className={styles.soon}>{COMING_SOON}</span> : null;
 
   // Close drawer on route change
   useEffect(() => {
@@ -100,6 +112,7 @@ export default function MobileNav({ open, onClose }: MobileNavProps) {
                   <li key={link.href}>
                     <Link href={link.href} className={styles.link}>
                       {link.label}
+                      {soonTag(link.selection)}
                     </Link>
                   </li>
                 ))}
@@ -125,6 +138,7 @@ export default function MobileNav({ open, onClose }: MobileNavProps) {
                   <li key={link.href}>
                     <Link href={link.href} className={styles.link}>
                       {link.label}
+                      {soonTag(link.selection)}
                     </Link>
                   </li>
                 ))}
