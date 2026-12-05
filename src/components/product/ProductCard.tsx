@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { useWishlist } from '@/lib/hooks/useWishlist';
 import { isCdnMedia } from '@/lib/media';
+import { productHref } from '@/lib/variants';
 import styles from './ProductCard.module.css';
 
 interface ProductCardProps {
@@ -17,6 +18,8 @@ interface ProductCardProps {
   hoverImage: string | null;
   metal: string;
   metalDisplay: string;
+  /** Open the product page with this metal selected. */
+  preferredMetal?: string;
   isWishlisted?: boolean;
   onWishlistToggle?: () => void;
   onQuickView?: () => void;
@@ -29,7 +32,7 @@ interface ProductCardProps {
 const GRID_SIZES = '(max-width: 767px) 50vw, (max-width: 1023px) 33vw, 240px';
 
 export default function ProductCard({
-  productId, name, slug, price, primaryImage, hoverImage, metalDisplay,
+  productId, name, slug, price, primaryImage, hoverImage, metalDisplay, preferredMetal,
   isWishlisted: isWishlistedProp = false, onWishlistToggle, onQuickView, compact = false, eager = false,
 }: ProductCardProps) {
   const wishlist = useWishlist();
@@ -51,6 +54,7 @@ export default function ProductCard({
 
   const cardClass = compact ? `${styles.card} ${styles.compact}` : styles.card;
   const fallbackSrc = `/products/${slug}.jpg`;
+  const href = productHref(slug, preferredMetal);
   const imgSrc = primaryImage || fallbackSrc;
   const img2Src = hoverImage || '';
 
@@ -67,7 +71,7 @@ export default function ProductCard({
       onMouseLeave={() => setIsHovering(false)}
     >
       <div className={styles.mediaWrap}>
-        <Link href={`/prodotti/${slug}`} className={styles.mediaLink}>
+        <Link href={href} className={styles.mediaLink}>
           <div className={styles.imageStack}>
             {brokenSrc === imgSrc ? (
               <span className={styles.noPhoto}>Foto in arrivo</span>
@@ -145,7 +149,7 @@ export default function ProductCard({
       </div>
 
       <div className={styles.body}>
-        <Link href={`/prodotti/${slug}`} className={styles.nameLink}>
+        <Link href={href} className={styles.nameLink}>
           <h3 className={styles.name}>{name}</h3>
         </Link>
         <div className={styles.meta}>

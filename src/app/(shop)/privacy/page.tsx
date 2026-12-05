@@ -4,7 +4,8 @@ import PageShell from '@/components/ui/PageShell';
 import PageHeader from '@/components/ui/PageHeader';
 import Prose from '@/components/ui/Prose';
 import styles from '@/components/ui/Prose.module.css';
-import { CONTACT_EMAIL, SITE_NAME } from '@/lib/siteConfig';
+import { SITE_NAME } from '@/lib/siteConfig';
+import { fetchSiteSettings } from '@/lib/siteContentServer';
 
 export const metadata: Metadata = {
   title: 'Informativa sulla privacy',
@@ -17,7 +18,9 @@ export const metadata: Metadata = {
  * (company name, registered address, VAT number, real list of providers and
  * cookies/analytics actually in use) before the site goes live.
  */
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const { contact_email: contactEmail } = await fetchSiteSettings();
+
   return (
     <PageShell narrow>
       <PageHeader
@@ -31,7 +34,7 @@ export default function PrivacyPage() {
         <h2>1. Titolare del trattamento</h2>
         <p>
           Il titolare del trattamento è {SITE_NAME}. Per qualsiasi domanda sul trattamento dei tuoi
-          dati puoi scriverci a <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+          dati puoi scriverci a <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
         </p>
 
         <h2>2. Quali dati raccogliamo</h2>
@@ -106,7 +109,7 @@ export default function PrivacyPage() {
           Hai il diritto di accedere ai tuoi dati, rettificarli, cancellarli, limitarne il
           trattamento, opporti al trattamento e richiedere la portabilità. Puoi inoltre revocare il
           consenso in qualsiasi momento. Per esercitare i tuoi diritti scrivici a{' '}
-          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>.
+          <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
         </p>
         <p>
           Se ritieni che il trattamento non sia corretto, puoi presentare reclamo al Garante per la

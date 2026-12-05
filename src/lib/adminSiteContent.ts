@@ -1,5 +1,12 @@
 import { adminApi } from '@/lib/adminApi';
 import type { AdminMediaAsset } from '@/lib/adminProducts';
+import type {
+  AboutValue,
+  AtelierData,
+  HomeCraftData,
+  ShippingData,
+  SiteSettingsData,
+} from '@/lib/siteContent';
 import type { PaginatedResponse } from '@/lib/types';
 
 export type AdminContentMedia = Pick<
@@ -53,7 +60,44 @@ function queryString(params: Record<string, string | number | undefined>) {
   return query.toString();
 }
 
+export interface AdminAbout {
+  title: string;
+  lead: string;
+  story: string;
+  values: AboutValue[];
+  image_asset_id: number | null;
+  image: AdminContentMedia | null;
+}
+
+export type AdminHomeCraft = Omit<HomeCraftData, 'image_url' | 'image_alt'> & {
+  image_asset_id: number | null;
+  image: AdminContentMedia | null;
+};
+
+function put<T>(path: string, data: unknown) {
+  return adminApi.request<T>(path, { method: 'PUT', body: JSON.stringify(data) });
+}
+
 export const adminSiteContentApi = {
+  homeCraft: () => adminApi.request<AdminHomeCraft>('proxy/content/home-craft/'),
+  saveHomeCraft: (data: Omit<AdminHomeCraft, 'image'>) =>
+    put<AdminHomeCraft>('proxy/content/home-craft/', data),
+  atelier: () => adminApi.request<AtelierData>('proxy/content/atelier/'),
+  saveAtelier: (data: AtelierData) => put<AtelierData>('proxy/content/atelier/', data),
+  shipping: () => adminApi.request<ShippingData>('proxy/content/shipping/'),
+  saveShipping: (data: ShippingData) => put<ShippingData>('proxy/content/shipping/', data),
+  settings: () => adminApi.request<SiteSettingsData>('proxy/content/settings/'),
+  saveSettings: (data: SiteSettingsData) =>
+    adminApi.request<SiteSettingsData>('proxy/content/settings/', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
+  about: () => adminApi.request<AdminAbout>('proxy/content/about/'),
+  saveAbout: (data: Omit<AdminAbout, 'image'>) =>
+    adminApi.request<AdminAbout>('proxy/content/about/', {
+      method: 'PUT',
+      body: JSON.stringify(data),
+    }),
   heroes: (search: string, page: number) => {
     const query = queryString({
       search,

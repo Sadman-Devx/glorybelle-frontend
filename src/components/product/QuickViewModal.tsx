@@ -6,15 +6,17 @@ import Link from 'next/link';
 import { catalog } from '@/lib/api';
 import { useCart } from '@/contexts/CartContext';
 import type { Product, ProductVariant } from '@/lib/types';
+import { initialVariant, productHref } from '@/lib/variants';
 import { lockBodyScroll } from '@/lib/scrollLock';
 import styles from './QuickViewModal.module.css';
 
 interface QuickViewModalProps {
   slug: string | null;
+  preferredMetal?: string | null;
   onClose: () => void;
 }
 
-export default function QuickViewModal({ slug, onClose }: QuickViewModalProps) {
+export default function QuickViewModal({ slug, preferredMetal, onClose }: QuickViewModalProps) {
   const { addItem } = useCart();
   const [product, setProduct] = useState<Product | null>(null);
   const [selectedVariant, setSelectedVariant] = useState<ProductVariant | null>(null);
@@ -29,12 +31,11 @@ export default function QuickViewModal({ slug, onClose }: QuickViewModalProps) {
     catalog.product(slug)
       .then((p) => {
         setProduct(p);
-        // Pick first active variant with stock
-        const firstActive = p.variants.find(v => v.is_active && v.available_stock > 0) || p.variants[0];
+        const firstActive = initialVariant(p.variants, preferredMetal);
         if (firstActive) setSelectedVariant(firstActive);
       })
       .catch(() => {});
-  }, [slug]);
+  }, [slug, preferredMetal]);
 
   // ESC key + body scroll lock
   useEffect(() => {
@@ -179,7 +180,7 @@ export default function QuickViewModal({ slug, onClose }: QuickViewModalProps) {
                 </div>
               </div>
 
-              <Link href={`/prodotti/${product.slug}`} className={styles.viewFull} onClick={onClose}>
+              <Link href={productHref(product.slug, selectedVariant?.metal)} className={styles.viewFull} onClick={onClose}>
                 Vedi dettagli completi →
               </Link>
             </div>

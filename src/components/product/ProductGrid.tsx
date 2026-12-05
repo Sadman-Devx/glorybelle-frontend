@@ -14,6 +14,8 @@ interface ProductGridProps {
   showAtelierCta?: boolean;
   /** Active category slug — picks a matching Atelier CTA variant. */
   activeCategory?: string;
+  /** Active metal filter — the product opens with that metal selected. */
+  activeMetal?: string;
   /** Why the grid is empty (only used when there are no products). */
   emptyState: EmptyStateProps;
 }
@@ -41,6 +43,7 @@ export default function ProductGrid({
   onQuickView,
   showAtelierCta = true,
   activeCategory,
+  activeMetal,
   emptyState,
 }: ProductGridProps) {
   if (products.length === 0) {
@@ -58,6 +61,7 @@ export default function ProductGrid({
             productId={product.id}
             name={product.name}
             slug={product.slug}
+            preferredMetal={activeMetal}
             price={product.min_price || product.base_price}
             primaryImage={product.primary_image}
             hoverImage={product.hover_image}

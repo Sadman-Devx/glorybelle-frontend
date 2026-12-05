@@ -75,6 +75,7 @@ export async function fetchShopData(params: ShopParams): Promise<ShopData> {
     ordering: params.sort,
     page_size: String(SHOP_PAGE_SIZE),
   });
+  if (params.search) productQuery.set('search', params.search);
   if (params.category) productQuery.set('category', params.category);
   if (params.metal) productQuery.set('metal', params.metal);
   if (params.gem) productQuery.set('gem', params.gem);
@@ -82,8 +83,9 @@ export async function fetchShopData(params: ShopParams): Promise<ShopData> {
   if (params.maxPrice !== null) productQuery.set('max_price', String(params.maxPrice));
   if (params.page > 1) productQuery.set('page', String(params.page));
 
-  // Free-form prices would create unlimited cache entries, so those are not cached.
-  const cacheable = params.minPrice === null && params.maxPrice === null;
+  // Free-form prices and search text would create unlimited cache entries.
+  const cacheable =
+    params.search === null && params.minPrice === null && params.maxPrice === null;
 
   const [categoriesResult, productsResult, facets] = await Promise.all([
     settle(getJson<PaginatedResponse<Category> | Category[]>('/api/categories/?page_size=50')),

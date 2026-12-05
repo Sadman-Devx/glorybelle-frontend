@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { COMING_SOON, isComingSoon } from '@/lib/availability';
 import { useAvailability } from '@/lib/hooks/useAvailability';
-import { PRICE_PRESETS } from '@/lib/shopQuery';
+import { PRICE_PRESETS, parseSearch } from '@/lib/shopQuery';
 import styles from './MegaMenu.module.css';
 
 interface MegaMenuProps {
@@ -65,8 +65,9 @@ export default function MegaMenu({
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
-    if (searchQuery.trim().length >= 2) {
-      router.push(`/prodotti?search=${encodeURIComponent(searchQuery.trim())}`);
+    const search = parseSearch(searchQuery);
+    if (search) {
+      router.push(`/prodotti?search=${encodeURIComponent(search)}`);
       onClose();
     }
   };

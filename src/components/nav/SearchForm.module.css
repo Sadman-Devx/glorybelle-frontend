@@ -1,0 +1,36 @@
+/* Header / mobile menu search field. 16px text stops iOS zooming on focus. */
+.form {
+  display: flex;
+  width: 100%;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: white;
+}
+
+.form:focus-within { border-color: var(--gold-deep); }
+
+.input {
+  flex: 1;
+  min-width: 0;
+  padding: 11px 18px;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+}
+
+.button {
+  padding: 0 20px;
+  border: none;
+  background: var(--emerald-deep);
+  color: white;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.button:hover { background: var(--ink); }

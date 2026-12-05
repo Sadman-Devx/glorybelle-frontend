@@ -14,9 +14,24 @@ import {
   type AdminTestimonialWrite,
 } from '@/lib/adminSiteContent';
 import type { AdminMediaAsset } from '@/lib/adminProducts';
+import {
+  AboutEditor,
+  AtelierEditor,
+  HomeCraftEditor,
+  SettingsEditor,
+  ShippingEditor,
+} from './SiteEditors';
 import styles from './page.module.css';
 
-type ContentTab = 'hero' | 'instagram' | 'testimonials';
+type ContentTab =
+  | 'hero'
+  | 'instagram'
+  | 'testimonials'
+  | 'craft'
+  | 'about'
+  | 'atelier'
+  | 'shipping'
+  | 'settings';
 type TestimonialDraft = {
   name: string;
   quote: string;
@@ -51,6 +66,11 @@ export default function ContentManager() {
     { id: 'hero', label: 'Hero' },
     { id: 'instagram', label: 'Instagram' },
     { id: 'testimonials', label: 'Testimonianze' },
+    { id: 'craft', label: 'Artigianato' },
+    { id: 'about', label: 'Chi siamo' },
+    { id: 'atelier', label: 'Atelier' },
+    { id: 'shipping', label: 'Spedizioni' },
+    { id: 'settings', label: 'Impostazioni' },
   ];
 
   return (
@@ -59,7 +79,7 @@ export default function ContentManager() {
         <div>
           <span className="eyebrow eyebrow-line">Area riservata</span>
           <h1>Contenuti del sito</h1>
-          <p>Gestisci le immagini e le testimonianze mostrate nelle pagine del negozio.</p>
+          <p>Gestisci immagini, testi e testimonianze mostrati nelle pagine del negozio.</p>
         </div>
         <Badge tone={canWrite ? 'gold' : 'neutral'}>
           {canWrite ? 'Modifica contenuti' : 'Sola lettura'}
@@ -113,6 +133,11 @@ export default function ContentManager() {
         >
           {tab === item.id && item.id === 'hero' && <HeroEditor canWrite={canWrite} />}
           {tab === item.id && item.id === 'instagram' && <InstagramEditor canWrite={canWrite} />}
+          {tab === item.id && item.id === 'craft' && <HomeCraftEditor canWrite={canWrite} />}
+          {tab === item.id && item.id === 'about' && <AboutEditor canWrite={canWrite} />}
+          {tab === item.id && item.id === 'atelier' && <AtelierEditor canWrite={canWrite} />}
+          {tab === item.id && item.id === 'shipping' && <ShippingEditor canWrite={canWrite} />}
+          {tab === item.id && item.id === 'settings' && <SettingsEditor canWrite={canWrite} />}
           {tab === item.id && item.id === 'testimonials' && (
             <TestimonialsEditor canWrite={canWrite} />
           )}

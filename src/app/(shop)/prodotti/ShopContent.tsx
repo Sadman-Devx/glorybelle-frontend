@@ -64,13 +64,15 @@ export default function ShopContent({
         : `€${params.minPrice} – €${params.maxPrice}`;
 
   const activeFilters = [
+    params.search && { key: 'search', label: `Ricerca: “${params.search}”`, patch: { search: null } },
     categoryName && { key: 'category', label: categoryName, patch: { category: null } },
     metalName && { key: 'metal', label: metalName, patch: { metal: null } },
     gemName && { key: 'gem', label: gemName, patch: { gem: null } },
     priceName && { key: 'price', label: priceName, patch: { minPrice: null, maxPrice: null } },
   ].filter(Boolean) as { key: string; label: string; patch: Partial<ShopParams> }[];
 
-  const comingSoon = !failed && isComingSoon(facets, params);
+  // No hits for a search is not the same as a collection that is still to come.
+  const comingSoon = !failed && !params.search && isComingSoon(facets, params);
 
   const countLabel = isPending
     ? 'Caricamento…'
@@ -109,7 +111,7 @@ export default function ShopContent({
           params={params}
           onChange={change}
           onReset={() =>
-            change({ category: null, metal: null, gem: null, minPrice: null, maxPrice: null, sort: DEFAULT_SORT })
+            change({ search: null, category: null, metal: null, gem: null, minPrice: null, maxPrice: null, sort: DEFAULT_SORT })
           }
         />
         <div
@@ -119,10 +121,12 @@ export default function ShopContent({
           <ProductGrid
             products={products}
             activeCategory={params.category || undefined}
+            activeMetal={params.metal || undefined}
             emptyState={{
               failed,
               comingSoon,
               selectionName: [categoryName, metalName, gemName].filter(Boolean).join(' · '),
+              searchTerm: params.search,
               hasPrice,
               onClearPrice: () => change({ minPrice: null, maxPrice: null }),
               onRetry: () => startTransition(() => router.refresh()),
@@ -141,6 +145,7 @@ export default function ShopContent({
       {/* Quick View modal — P0 fix #8 wire-up */}
       <QuickViewModal
         slug={quickViewSlug}
+        preferredMetal={params.metal}
         onClose={() => setQuickViewSlug(null)}
       />
     </div>

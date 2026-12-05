@@ -32,6 +32,9 @@
   padding-left: 22px;
 }
 
+/* globals.css removes list markers; numbered steps need them back. */
+.prose ol { list-style: decimal; }
+
 .prose li { margin-bottom: 8px; }
 
 .prose strong { font-weight: 700; color: var(--ink); }

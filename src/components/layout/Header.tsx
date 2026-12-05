@@ -5,13 +5,9 @@ import Link from 'next/link';
 import { useCart } from '@/contexts/CartContext';
 import MegaMenu from '@/components/nav/MegaMenu';
 import MobileNav from '@/components/nav/MobileNav';
+import SearchForm from '@/components/nav/SearchForm';
+import { useSiteSettings } from '@/contexts/SiteSettingsContext';
 import styles from './Header.module.css';
-
-const ANNOUNCEMENTS = [
-  'Artigianato italiano dal 1987 — Ogni pezzo racconta una storia',
-  'Spedizione assicurata gratuita in tutta Italia',
-  'Certificato di autenticità incluso con ogni acquisto',
-];
 
 // Categories with mega menu support (P1 fix #19)
 const MEGA_CATEGORIES = [
@@ -29,7 +25,9 @@ export default function Header() {
   const [megaOpen, setMegaOpen] = useState<string | null>(null);  // MegaMenu slug
   const [megaCloseTimer, setMegaCloseTimer] = useState<NodeJS.Timeout | null>(null);
 
+  const [searchOpen, setSearchOpen] = useState(false);
   const { itemCount, openDrawer } = useCart();
+  const { announcements } = useSiteSettings();
 
   // Stable reference: MobileNav runs an effect on [pathname, onClose]. An inline
   // arrow here changed on every Header render (announcement ticks every 4s) and
@@ -40,7 +38,7 @@ export default function Header() {
     const interval = setInterval(() => {
       setFade(false);
       setTimeout(() => {
-        setAnnouncementIndex((i) => (i + 1) % ANNOUNCEMENTS.length);
+        setAnnouncementIndex((i) => i + 1);
         setFade(true);
       }, 500);
     }, 4000);
@@ -60,6 +58,7 @@ export default function Header() {
       clearTimeout(megaCloseTimer);
       setMegaCloseTimer(null);
     }
+    setSearchOpen(false);
     setMegaOpen(slug);
   };
 
@@ -78,7 +77,7 @@ export default function Header() {
     <>
       <div className={styles.announcement}>
         <span className={`${styles.announcementText} ${fade ? styles.fadeIn : styles.fadeOut}`}>
-          {ANNOUNCEMENTS[announcementIndex]}
+          {announcements[announcementIndex % announcements.length]}
         </span>
       </div>
 
@@ -119,7 +118,15 @@ export default function Header() {
               </Link>
             ))}
             <div className={styles.icons}>
-              <button className={styles.iconBtn} aria-label="Cerca">
+              <button
+                className={styles.iconBtn}
+                aria-label="Cerca"
+                aria-expanded={searchOpen}
+                onClick={() => {
+                  closeMega();
+                  setSearchOpen((open) => !open);
+                }}
+              >
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
               </button>
               <Link href="/account" className={styles.iconBtn} aria-label="Account">
@@ -153,6 +160,19 @@ export default function Header() {
             <span className={styles.hamburgerLine} />
           </button>
         </div>
+
+        {searchOpen && (
+          <div
+            className={styles.searchPanel}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') setSearchOpen(false);
+            }}
+          >
+            <div className={styles.searchInner}>
+              <SearchForm autoFocus onDone={() => setSearchOpen(false)} />
+            </div>
+          </div>
+        )}
 
         {/* Mega menu — one at a time, rendered for the active category */}
         {MEGA_CATEGORIES.map((cat) => (

@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { CONTACT_EMAIL } from '@/lib/siteConfig';
+import { useSiteSettings } from '@/contexts/SiteSettingsContext';
 import { ApiError, enquiries } from '@/lib/api';
 import type { AtelierType, EnquiryTopic } from '@/lib/types';
 import styles from './ContactForm.module.css';
@@ -39,6 +39,7 @@ function atelierTypeFromParam(param: string | null): AtelierType | undefined {
 }
 
 export default function ContactForm() {
+  const { contact_email: contactEmail } = useSiteSettings();
   const params = useSearchParams();
   const oggetto = params.get('oggetto');
 
@@ -168,7 +169,7 @@ export default function ContactForm() {
       {error && (
         <p className={styles.error} role="alert">
           {error}{' '}
-          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          <a href={`mailto:${contactEmail}`}>{contactEmail}</a>
         </p>
       )}
     </form>

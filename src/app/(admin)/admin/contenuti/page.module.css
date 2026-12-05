@@ -154,6 +154,21 @@
   gap: 12px;
 }
 
+.group {
+  display: grid;
+  min-width: 0;
+  gap: 12px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+}
+
+.group legend {
+  padding: 0 6px;
+  font-family: var(--font-display);
+  font-size: 15px;
+}
+
 .toggle {
   display: flex;
   align-items: center;

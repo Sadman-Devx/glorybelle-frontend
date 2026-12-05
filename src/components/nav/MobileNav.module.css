@@ -220,3 +220,7 @@
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
+
+.search {
+  padding: 4px 0 16px;
+}

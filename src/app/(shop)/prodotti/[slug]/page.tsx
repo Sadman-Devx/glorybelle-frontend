@@ -7,6 +7,7 @@ import Image from 'next/image';
 import { catalog } from '@/lib/api';
 import { useCart } from '@/contexts/CartContext';
 import type { Product, ProductVariant } from '@/lib/types';
+import { initialVariant } from '@/lib/variants';
 import styles from './page.module.css';
 
 export default function ProductDetailPage() {
@@ -23,7 +24,9 @@ export default function ProductDetailPage() {
     catalog.product(slug)
       .then((p) => {
         setProduct(p);
-        const firstActive = p.variants.find(v => v.is_active && v.available_stock > 0) || p.variants[0];
+        // Coming from a metal-filtered listing: keep that metal selected.
+        const metal = new URLSearchParams(window.location.search).get('metal');
+        const firstActive = initialVariant(p.variants, metal);
         if (firstActive) setSelectedVariant(firstActive);
       })
       .catch(() => {})

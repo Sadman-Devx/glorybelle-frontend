@@ -34,6 +34,8 @@ const MAX_PAGE = 1000;
 const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export interface ShopParams {
+  /** Free-text search from the header search box. */
+  search: string | null;
   category: string | null;
   metal: string | null;
   gem: string | null;
@@ -55,6 +57,20 @@ export function parsePrice(value: string | undefined): number | null {
   return value && /^\d{1,7}$/.test(value.trim()) ? Number(value.trim()) : null;
 }
 
+export const SEARCH_MIN_LENGTH = 2;
+const SEARCH_MAX_LENGTH = 80;
+
+/** Trimmed, single-spaced, bounded search text; `null` when too short. */
+export function parseSearch(value: string | undefined): string | null {
+  const text = (value ?? '')
+    .replace(/[\u0000-\u001f\u007f]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .slice(0, SEARCH_MAX_LENGTH)
+    .trim();
+  return text.length >= SEARCH_MIN_LENGTH ? text : null;
+}
+
 export function parseShopParams(raw: RawParams): ShopParams {
   const category = first(raw.category);
   const metal = first(raw.metal);
@@ -68,6 +84,7 @@ export function parseShopParams(raw: RawParams): ShopParams {
   }
 
   return {
+    search: parseSearch(first(raw.search)),
     category: category && category.length <= 120 && SLUG_PATTERN.test(category) ? category : null,
     metal: metal && (METAL_VALUES as readonly string[]).includes(metal) ? metal : null,
     gem: gem && (GEM_VALUES as readonly string[]).includes(gem) ? gem : null,
@@ -81,6 +98,7 @@ export function parseShopParams(raw: RawParams): ShopParams {
 /** Canonical URL for a set of shop params (defaults are omitted). */
 export function buildShopHref(params: ShopParams): string {
   const query = new URLSearchParams();
+  if (params.search) query.set('search', params.search);
   if (params.category) query.set('category', params.category);
   if (params.metal) query.set('metal', params.metal);
   if (params.gem) query.set('gem', params.gem);

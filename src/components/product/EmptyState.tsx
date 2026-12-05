@@ -13,6 +13,8 @@ export interface EmptyStateProps {
   comingSoon: boolean;
   /** e.g. "Anelli · Oro Rosa"; empty when nothing is selected. */
   selectionName: string;
+  /** Set when the shopper searched for something. */
+  searchTerm: string | null;
   hasPrice: boolean;
   onClearPrice: () => void;
   onRetry: () => void;
@@ -23,6 +25,7 @@ export default function EmptyState({
   failed,
   comingSoon,
   selectionName,
+  searchTerm,
   hasPrice,
   onClearPrice,
   onRetry,
@@ -36,15 +39,19 @@ export default function EmptyState({
       ? selectionName
         ? `${selectionName}: in arrivo`
         : 'La collezione è in arrivo'
-      : 'Nessun gioiello corrisponde a questi filtri';
+      : searchTerm
+        ? `Nessun risultato per “${searchTerm}”`
+        : 'Nessun gioiello corrisponde a questi filtri';
 
   const subline = failed
     ? 'Riprova tra qualche istante.'
     : comingSoon
       ? 'Stiamo lavorando a qualcosa di speciale.'
-      : hasPrice
-        ? 'Prova una fascia di prezzo diversa.'
-        : 'Prova a rimuovere uno dei filtri attivi.';
+      : searchTerm
+        ? 'Prova con un’altra parola o rimuovi qualche filtro.'
+        : hasPrice
+          ? 'Prova una fascia di prezzo diversa.'
+          : 'Prova a rimuovere uno dei filtri attivi.';
 
   const subscribe = async (e: React.FormEvent) => {
     e.preventDefault();

@@ -6,6 +6,9 @@ import { usePathname } from 'next/navigation';
 import { lockBodyScroll } from '@/lib/scrollLock';
 import { COMING_SOON, isComingSoon, type Selection } from '@/lib/availability';
 import { useAvailability } from '@/lib/hooks/useAvailability';
+import SearchForm from '@/components/nav/SearchForm';
+import { useSiteSettings } from '@/contexts/SiteSettingsContext';
+import { phoneHref } from '@/lib/siteContent';
 import styles from './MobileNav.module.css';
 
 interface MobileNavProps {
@@ -38,6 +41,7 @@ export default function MobileNav({ open, onClose }: MobileNavProps) {
   const pathname = usePathname();
   const [openSection, setOpenSection] = useState<string | null>('categories');
   const facets = useAvailability(open);
+  const settings = useSiteSettings();
   const soonTag = (selection?: Selection) =>
     selection && isComingSoon(facets, selection) ? <span className={styles.soon}>{COMING_SOON}</span> : null;
 
@@ -94,6 +98,10 @@ export default function MobileNav({ open, onClose }: MobileNavProps) {
 
         {/* Body — accordion of sections */}
         <div className={styles.body}>
+          <div className={styles.search}>
+            <SearchForm onDone={onClose} />
+          </div>
+
           {/* Categories */}
           <div className={styles.accordion}>
             <button
@@ -162,11 +170,11 @@ export default function MobileNav({ open, onClose }: MobileNavProps) {
         {/* Footer — contact info */}
         <div className={styles.footer}>
           <p className={styles.contactLabel}>Hai bisogno di aiuto?</p>
-          <a href="tel:+390212345678" className={styles.contactLink}>
-            +39 02 1234 5678
+          <a href={phoneHref(settings.contact_phone)} className={styles.contactLink}>
+            {settings.contact_phone}
           </a>
           <span className={styles.contactHours}>
-            Lun – Sab, 9:00 – 19:00
+            {settings.contact_hours}
           </span>
         </div>
       </aside>

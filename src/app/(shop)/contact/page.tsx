@@ -2,7 +2,8 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import PageShell from '@/components/ui/PageShell';
 import PageHeader from '@/components/ui/PageHeader';
-import { CONTACT_EMAIL, CONTACT_PHONE, CONTACT_PHONE_HREF } from '@/lib/siteConfig';
+import { phoneHref } from '@/lib/siteContent';
+import { fetchSiteSettings } from '@/lib/siteContentServer';
 import ContactForm from './ContactForm';
 import styles from './page.module.css';
 
@@ -11,7 +12,9 @@ export const metadata: Metadata = {
   description: 'Scrivici per informazioni sui gioielli, sul tuo ordine o per creare un gioiello su misura.',
 };
 
-export default function ContactPage() {
+export default async function ContactPage() {
+  const settings = await fetchSiteSettings();
+
   return (
     <PageShell>
       <PageHeader
@@ -24,11 +27,12 @@ export default function ContactPage() {
         <aside className={styles.info}>
           <div className={styles.infoItem}>
             <h2 className={styles.infoLabel}>Email</h2>
-            <a href={`mailto:${CONTACT_EMAIL}`} className={styles.infoValue}>{CONTACT_EMAIL}</a>
+            <a href={`mailto:${settings.contact_email}`} className={styles.infoValue}>{settings.contact_email}</a>
           </div>
           <div className={styles.infoItem}>
             <h2 className={styles.infoLabel}>Telefono</h2>
-            <a href={CONTACT_PHONE_HREF} className={styles.infoValue}>{CONTACT_PHONE}</a>
+            <a href={phoneHref(settings.contact_phone)} className={styles.infoValue}>{settings.contact_phone}</a>
+            <p className={styles.infoNote}>{settings.contact_hours}</p>
           </div>
           <p className={styles.infoNote}>
             Per i resi, indica sempre il numero d&apos;ordine: ci aiuta a risponderti più in fretta.

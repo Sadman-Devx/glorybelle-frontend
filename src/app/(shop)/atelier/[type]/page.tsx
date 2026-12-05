@@ -3,7 +3,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import PageShell from '@/components/ui/PageShell';
 import PageHeader from '@/components/ui/PageHeader';
-import { ATELIER_STEPS, ATELIER_TYPES, getAtelierType } from '@/lib/atelier';
+import { ATELIER_TYPES, getAtelierType } from '@/lib/atelier';
+import { fetchAtelier } from '@/lib/siteContentServer';
 import styles from '../atelier.module.css';
 
 // Only anelli / collane / orecchini exist; any other value is a 404.
@@ -17,8 +18,8 @@ export async function generateMetadata(
   { params }: { params: Promise<{ type: string }> },
 ): Promise<Metadata> {
   const { type } = await params;
-  const item = getAtelierType(type);
-  if (!item) return {};
+  if (!getAtelierType(type)) return {};
+  const item = (await fetchAtelier()).types.find((t) => t.slug === type)!;
   return {
     title: `Atelier: ${item.title}`,
     description: `${item.lead} Gioielli su misura GLORYBELLE, realizzati a mano in oro 18K e argento 925.`,
@@ -29,8 +30,9 @@ export default async function AtelierTypePage(
   { params }: { params: Promise<{ type: string }> },
 ) {
   const { type } = await params;
-  const item = getAtelierType(type);
-  if (!item) notFound();
+  if (!getAtelierType(type)) notFound();
+  const atelier = await fetchAtelier();
+  const item = atelier.types.find((t) => t.slug === type)!;
 
   return (
     <PageShell>
@@ -48,8 +50,8 @@ export default async function AtelierTypePage(
 
       <h2 className={styles.sectionTitle}>Come funziona</h2>
       <ol className={styles.steps}>
-        {ATELIER_STEPS.map((s) => (
-          <li key={s.title} className={styles.step}>
+        {atelier.steps.map((s, i) => (
+          <li key={i} className={styles.step}>
             <h3 className={styles.stepTitle}>{s.title}</h3>
             <p className={styles.stepText}>{s.text}</p>
           </li>
