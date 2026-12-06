@@ -129,7 +129,7 @@ export default function RichiesteList() {
         <div>
           <span className="eyebrow eyebrow-line">Area riservata</span>
           <h1>Richieste</h1>
-          <p>Messaggi di contatto e richieste per l’Atelier.</p>
+          <p>Messaggi di contatto, richieste per l’Atelier e recessi.</p>
         </div>
         <Badge tone="gold">{count} richieste</Badge>
       </header>

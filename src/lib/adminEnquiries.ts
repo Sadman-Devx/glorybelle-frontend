@@ -2,7 +2,7 @@ import { adminApi } from '@/lib/adminApi';
 import type { PaginatedResponse } from '@/lib/types';
 
 export type AdminEnquiryStatus = 'new' | 'in_progress' | 'answered' | 'closed';
-export type AdminEnquiryTopic = 'prodotto' | 'ordine' | 'atelier' | 'altro';
+export type AdminEnquiryTopic = 'prodotto' | 'ordine' | 'atelier' | 'altro' | 'recesso';
 export type AdminAtelierType = 'anelli' | 'collane' | 'orecchini';
 
 export interface AdminEnquiryNote {
@@ -27,6 +27,8 @@ export interface AdminEnquiry {
   created_at: string;
   updated_at: string;
   message?: string;
+  order_reference?: string;
+  ack_sent_at?: string | null;
   internal_notes?: AdminEnquiryNote[];
 }
 

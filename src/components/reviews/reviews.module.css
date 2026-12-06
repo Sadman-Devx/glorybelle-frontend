@@ -1,0 +1,76 @@
+/* Customer reviews: home selection, product page and /recensioni. */
+.home { padding: var(--section-pad) 0; background: var(--ivory-2); }
+
+@media (max-width: 767px) {
+  .home { padding: var(--section-pad-mobile) 0; }
+}
+
+.header { display: flex; flex-direction: column; align-items: center; gap: 12px; margin-bottom: 36px; text-align: center; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 360px)); justify-content: center; gap: 20px; }
+
+.list { display: grid; gap: 14px; margin: 22px 0; }
+
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+  padding: 22px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-testimonial);
+  background: white;
+}
+
+.stars { color: var(--gold); letter-spacing: 2px; white-space: nowrap; }
+.starsEmpty { color: var(--line-strong); }
+
+.title { font-family: var(--font-display); font-size: 18px; font-weight: 500; color: var(--ink); overflow-wrap: anywhere; }
+
+.body { font-size: 14px; line-height: 1.7; color: var(--ink); white-space: pre-line; overflow-wrap: anywhere; }
+
+/* Long reviews are shortened on the home page; the full text is on /recensioni. */
+.grid .body { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 6; overflow: hidden; }
+
+.meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; margin-top: auto; font-size: 12px; color: var(--text-muted); }
+.meta strong { color: var(--ink); }
+
+.verified { color: var(--emerald-deep); font-weight: 700; }
+
+.link { color: var(--gold-deep); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+
+.summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px; font-size: 14px; color: var(--text-muted); }
+
+.empty { display: flex; flex-direction: column; align-items: center; gap: 22px; max-width: 520px; margin: 0 auto; text-align: center; line-height: 1.7; }
+
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+
+.note { margin-top: 16px; font-size: 12px; color: var(--text-muted); text-align: center; }
+
+.product { padding-top: 24px; padding-bottom: 72px; scroll-margin-top: 110px; max-width: 820px; }
+.product .summary { justify-content: flex-start; margin-top: 10px; }
+.product .note { text-align: left; }
+
+.left .summary { justify-content: flex-start; }
+
+.hint { margin-top: 16px; font-size: 14px; color: var(--text-muted); }
+
+.form { display: grid; gap: 14px; margin-top: 22px; padding: 20px; border: 1px solid var(--line-strong); border-radius: var(--radius-testimonial); background: white; }
+.form .note { margin: 0; }
+
+.rating { display: flex; gap: 4px; border: 0; padding: 0; }
+.rating legend { margin-bottom: 4px; font-size: 12px; font-weight: 700; }
+.rating label { position: relative; font-size: 32px; line-height: 1; cursor: pointer; padding: 2px; }
+.rating input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.rating label:focus-within { outline: 2px solid var(--gold-deep); border-radius: 4px; }
+.starOn { color: var(--gold); }
+.starOff { color: var(--line-strong); }
+
+.field { display: grid; gap: 6px; font-size: 12px; font-weight: 700; }
+.field input,
+.field textarea { width: 100%; padding: 11px 14px; border: 1px solid var(--line-strong); border-radius: 6px; font-family: var(--font-body); font-size: 16px; font-weight: 400; color: var(--ink); }
+
+.error { color: #7a3226; font-size: 13px; }
+.success { margin-top: 16px; color: var(--emerald-deep); font-weight: 700; font-size: 14px; }
+
+.srOnly { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -21,7 +21,9 @@ export default function LoginPage() {
     setLoading(true);
     try {
       await login(email, password);
-      router.push('/account');
+      // Only product pages may be requested as return address (e.g. to write a review).
+      const next = new URLSearchParams(window.location.search).get('next');
+      router.push(next && /^\/prodotti\/[\w-]+$/.test(next) ? `${next}#recensioni` : '/account');
     } catch (err) {
       if (err instanceof ApiError && err.status === 429) {
         // The backend allows 10 login attempts per minute

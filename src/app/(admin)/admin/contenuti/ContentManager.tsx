@@ -10,8 +10,6 @@ import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import {
   adminSiteContentApi,
   type AdminHeroImage,
-  type AdminTestimonial,
-  type AdminTestimonialWrite,
 } from '@/lib/adminSiteContent';
 import type { AdminMediaAsset } from '@/lib/adminProducts';
 import {
@@ -20,25 +18,21 @@ import {
   HomeCraftEditor,
   SettingsEditor,
   ShippingEditor,
+  TermsEditor,
 } from './SiteEditors';
+import ReviewsEditor from './ReviewsEditor';
 import styles from './page.module.css';
 
 type ContentTab =
   | 'hero'
   | 'instagram'
-  | 'testimonials'
+  | 'reviews'
   | 'craft'
   | 'about'
   | 'atelier'
   | 'shipping'
+  | 'terms'
   | 'settings';
-type TestimonialDraft = {
-  name: string;
-  quote: string;
-  photo: MediaAssetSelection | null;
-  active: boolean;
-};
-
 const pageSize = 25;
 
 export default function ContentManager() {
@@ -65,11 +59,12 @@ export default function ContentManager() {
   const tabs: { id: ContentTab; label: string }[] = [
     { id: 'hero', label: 'Hero' },
     { id: 'instagram', label: 'Instagram' },
-    { id: 'testimonials', label: 'Testimonianze' },
+    { id: 'reviews', label: 'Recensioni' },
     { id: 'craft', label: 'Artigianato' },
     { id: 'about', label: 'Chi siamo' },
     { id: 'atelier', label: 'Atelier' },
     { id: 'shipping', label: 'Spedizioni' },
+    { id: 'terms', label: 'Condizioni' },
     { id: 'settings', label: 'Impostazioni' },
   ];
 
@@ -79,7 +74,7 @@ export default function ContentManager() {
         <div>
           <span className="eyebrow eyebrow-line">Area riservata</span>
           <h1>Contenuti del sito</h1>
-          <p>Gestisci immagini, testi e testimonianze mostrati nelle pagine del negozio.</p>
+          <p>Gestisci immagini, testi e recensioni mostrati nelle pagine del negozio.</p>
         </div>
         <Badge tone={canWrite ? 'gold' : 'neutral'}>
           {canWrite ? 'Modifica contenuti' : 'Sola lettura'}
@@ -137,10 +132,9 @@ export default function ContentManager() {
           {tab === item.id && item.id === 'about' && <AboutEditor canWrite={canWrite} />}
           {tab === item.id && item.id === 'atelier' && <AtelierEditor canWrite={canWrite} />}
           {tab === item.id && item.id === 'shipping' && <ShippingEditor canWrite={canWrite} />}
+          {tab === item.id && item.id === 'terms' && <TermsEditor canWrite={canWrite} />}
           {tab === item.id && item.id === 'settings' && <SettingsEditor canWrite={canWrite} />}
-          {tab === item.id && item.id === 'testimonials' && (
-            <TestimonialsEditor canWrite={canWrite} />
-          )}
+          {tab === item.id && item.id === 'reviews' && <ReviewsEditor canWrite={canWrite} />}
         </section>
       ))}
     </div>
@@ -485,319 +479,6 @@ function InstagramEditor({ canWrite }: { canWrite: boolean }) {
           )}
         </form>
       )}
-    </div>
-  );
-}
-
-function TestimonialsEditor({ canWrite }: { canWrite: boolean }) {
-  const [items, setItems] = useState<AdminTestimonial[]>([]);
-  const [drafts, setDrafts] = useState<Record<number, TestimonialDraft>>({});
-  const [newDraft, setNewDraft] = useState<TestimonialDraft>({
-    name: '',
-    quote: '',
-    photo: null,
-    active: true,
-  });
-  const [search, setSearch] = useState('');
-  const [page, setPage] = useState(1);
-  const [count, setCount] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
-  const [deleteTarget, setDeleteTarget] = useState<AdminTestimonial | null>(null);
-
-  const load = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const response = await adminSiteContentApi.testimonials(search, page);
-      setItems(response.results);
-      setCount(response.count);
-      const nextDrafts: Record<number, TestimonialDraft> = {};
-      response.results.forEach((item) => {
-        nextDrafts[item.id] = {
-          name: item.name,
-          quote: item.quote,
-          photo: item.photo,
-          active: item.active,
-        };
-      });
-      setDrafts(nextDrafts);
-    } catch (requestError: unknown) {
-      setError(requestError instanceof Error
-        ? requestError.message
-        : 'Non è stato possibile caricare le testimonianze.');
-    } finally {
-      setLoading(false);
-    }
-  }, [page, search]);
-
-  useEffect(() => {
-    const timer = window.setTimeout(() => void load(), 0);
-    return () => window.clearTimeout(timer);
-  }, [load]);
-
-  function updateDraft(id: number, changes: Partial<TestimonialDraft>) {
-    setDrafts((current) => ({
-      ...current,
-      [id]: { ...current[id], ...changes },
-    }));
-  }
-
-  async function createTestimonial(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!newDraft.photo) {
-      setError('Seleziona una foto per la testimonianza.');
-      return;
-    }
-    setPending(true);
-    setError(null);
-    try {
-      const data: AdminTestimonialWrite = {
-        name: newDraft.name.trim(),
-        quote: newDraft.quote.trim(),
-        photo_asset_id: newDraft.photo.id,
-        active: newDraft.active,
-      };
-      await adminSiteContentApi.createTestimonial(data);
-      setNewDraft({ name: '', quote: '', photo: null, active: true });
-      setPage(1);
-      setNotice('Testimonianza aggiunta.');
-      await load();
-    } catch (requestError: unknown) {
-      setError(requestError instanceof Error
-        ? requestError.message
-        : 'Non è stato possibile aggiungere la testimonianza.');
-    } finally {
-      setPending(false);
-    }
-  }
-
-  async function saveTestimonial(item: AdminTestimonial) {
-    const draft = drafts[item.id];
-    if (!draft?.photo) {
-      setError('Seleziona una foto per la testimonianza.');
-      return;
-    }
-    setPending(true);
-    setError(null);
-    try {
-      await adminSiteContentApi.updateTestimonial(item.id, {
-        name: draft.name.trim(),
-        quote: draft.quote.trim(),
-        photo_asset_id: draft.photo.id,
-        active: draft.active,
-      });
-      setNotice('Testimonianza aggiornata.');
-      await load();
-    } catch (requestError: unknown) {
-      setError(requestError instanceof Error
-        ? requestError.message
-        : 'Non è stato possibile aggiornare la testimonianza.');
-    } finally {
-      setPending(false);
-    }
-  }
-
-  async function deleteTestimonial() {
-    if (!deleteTarget) return;
-    setPending(true);
-    setError(null);
-    try {
-      await adminSiteContentApi.deleteTestimonial(deleteTarget.id);
-      setDeleteTarget(null);
-      setNotice('Testimonianza rimossa.');
-      await load();
-    } catch (requestError: unknown) {
-      setError(requestError instanceof Error
-        ? requestError.message
-        : 'Non è stato possibile rimuovere la testimonianza.');
-    } finally {
-      setPending(false);
-    }
-  }
-
-  const pageCount = Math.max(1, Math.ceil(count / pageSize));
-
-  return (
-    <div className={styles.editor}>
-      {canWrite && (
-        <form className={styles.card} onSubmit={(event) => void createTestimonial(event)}>
-          <h2>Nuova testimonianza</h2>
-          <div className={styles.fields}>
-            <label className={styles.field}>
-              <span>Nome</span>
-              <input
-                type="text"
-                required
-                maxLength={120}
-                value={newDraft.name}
-                disabled={pending}
-                onChange={(event) => {
-                  // Read now: currentTarget is already null when the updater runs.
-                  const { value } = event.currentTarget;
-                  setNewDraft((draft) => ({ ...draft, name: value }));
-                }}
-              />
-            </label>
-            <label className={styles.field}>
-              <span>Testimonianza</span>
-              <textarea
-                required
-                maxLength={2000}
-                rows={4}
-                value={newDraft.quote}
-                disabled={pending}
-                onChange={(event) => {
-                  // Read now: currentTarget is already null when the updater runs.
-                  const { value } = event.currentTarget;
-                  setNewDraft((draft) => ({ ...draft, quote: value }));
-                }}
-              />
-            </label>
-          </div>
-          <MediaPicker
-            label="Foto della testimonianza"
-            selected={newDraft.photo}
-            disabled={pending}
-            onSelect={(asset) => setNewDraft((draft) => ({ ...draft, photo: asset }))}
-          />
-          <label className={styles.toggle}>
-            <input
-              type="checkbox"
-              checked={newDraft.active}
-              disabled={pending}
-              onChange={(event) => {
-                const { checked } = event.currentTarget;
-                setNewDraft((draft) => ({ ...draft, active: checked }));
-              }}
-            />
-            <span>Pubblica sul sito</span>
-          </label>
-          <Button type="submit" disabled={pending}>
-            {pending ? 'Salvataggio…' : 'Aggiungi testimonianza'}
-          </Button>
-        </form>
-      )}
-
-      <label className={styles.search}>
-        <span>Cerca testimonianze</span>
-        <input
-          type="search"
-          value={search}
-          onChange={(event) => {
-            setSearch(event.currentTarget.value);
-            setPage(1);
-          }}
-        />
-      </label>
-      {notice && <p className={styles.notice} role="status">{notice}</p>}
-      {error && <p className={styles.error} role="alert">{error}</p>}
-      {loading ? (
-        <p className={styles.status} role="status">Caricamento testimonianze…</p>
-      ) : items.length ? (
-        <div className={styles.collection}>
-          {items.map((item) => {
-            const draft = drafts[item.id] ?? {
-              name: item.name,
-              quote: item.quote,
-              photo: item.photo,
-              active: item.active,
-            };
-            return (
-              <form
-                className={styles.card}
-                key={item.id}
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  void saveTestimonial(item);
-                }}
-              >
-                <div className={styles.cardHeading}>
-                  <h2>{item.name}</h2>
-                  <Badge tone={draft.active ? 'success' : 'neutral'}>
-                    {draft.active ? 'Attiva' : 'Nascosta'}
-                  </Badge>
-                </div>
-                <div className={styles.fields}>
-                  <label className={styles.field}>
-                    <span>Nome</span>
-                    <input
-                      type="text"
-                      required
-                      maxLength={120}
-                      value={draft.name}
-                      disabled={!canWrite || pending}
-                      onChange={(event) => updateDraft(item.id, {
-                        name: event.currentTarget.value,
-                      })}
-                    />
-                  </label>
-                  <label className={styles.field}>
-                    <span>Testimonianza</span>
-                    <textarea
-                      required
-                      maxLength={2000}
-                      rows={4}
-                      value={draft.quote}
-                      disabled={!canWrite || pending}
-                      onChange={(event) => updateDraft(item.id, {
-                        quote: event.currentTarget.value,
-                      })}
-                    />
-                  </label>
-                </div>
-                <MediaPicker
-                  label="Foto della testimonianza"
-                  selected={draft.photo}
-                  disabled={!canWrite || pending}
-                  onSelect={(asset) => updateDraft(item.id, { photo: asset })}
-                />
-                <label className={styles.toggle}>
-                  <input
-                    type="checkbox"
-                    checked={draft.active}
-                    disabled={!canWrite || pending}
-                    onChange={(event) => updateDraft(item.id, {
-                      active: event.currentTarget.checked,
-                    })}
-                  />
-                  <span>Pubblica sul sito</span>
-                </label>
-                {canWrite && (
-                  <div className={styles.actions}>
-                    <Button type="submit" disabled={pending}>
-                      Salva modifiche
-                    </Button>
-                    <Button
-                      type="button"
-                      variant="danger"
-                      disabled={pending}
-                      onClick={() => setDeleteTarget(item)}
-                    >
-                      Rimuovi
-                    </Button>
-                  </div>
-                )}
-              </form>
-            );
-          })}
-        </div>
-      ) : (
-        <p className={styles.status}>Nessuna testimonianza trovata.</p>
-      )}
-      <Pagination page={page} pageCount={pageCount} onChange={setPage} />
-      <ConfirmDialog
-        open={Boolean(deleteTarget)}
-        title="Rimuovere la testimonianza?"
-        description="La testimonianza non sarà più disponibile sul sito. La foto resterà nella libreria media."
-        confirmLabel="Rimuovi"
-        confirmDisabled={pending}
-        pending={pending}
-        onCancel={() => setDeleteTarget(null)}
-        onConfirm={() => void deleteTestimonial()}
-      />
     </div>
   );
 }

@@ -6,6 +6,7 @@ import MediaPicker, { type MediaAssetSelection } from '@/components/admin/MediaP
 import { adminSiteContentApi } from '@/lib/adminSiteContent';
 import { ATELIER_STEPS, ATELIER_TYPES } from '@/lib/atelier';
 import {
+  COMPANY_FIELDS,
   DEFAULT_ABOUT,
   DEFAULT_ATELIER_HEADER,
   DEFAULT_HOME_CRAFT,
@@ -19,7 +20,9 @@ import {
   type AtelierTypeText,
   type ShippingData,
   type SiteSettingsData,
+  type TermsData,
 } from '@/lib/siteContent';
+import { DEFAULT_TERMS } from '@/lib/terms';
 import styles from './page.module.css';
 
 const message = (error: unknown, fallback: string) =>
@@ -160,6 +163,25 @@ export function SettingsEditor({ canWrite }: { canWrite: boolean }) {
           <Field label="Orari" maxLength={120} disabled={disabled}
             value={data.contact_hours} placeholder={DEFAULT_SETTINGS.contact_hours}
             onChange={(contact_hours) => change({ contact_hours })} />
+          <Field label="Numero WhatsApp" type="tel" maxLength={30} disabled={disabled}
+            pattern={'\\+[0-9 .\\(\\)\\-]{8,}'} title="Con il prefisso internazionale, es. +39 333 1234567"
+            value={data.whatsapp_number} placeholder="+39 … (vuoto: il pulsante porta a Contatti)"
+            onChange={(whatsapp_number) => change({ whatsapp_number })} />
+        </div>
+        <h2>Dati dell&apos;azienda</h2>
+        <p className={styles.help}>
+          Compaiono in fondo al sito, nella privacy e nelle condizioni di vendita. Scrivi solo dati
+          veri; un campo vuoto non viene mostrato.
+        </p>
+        <div className={styles.fields}>
+          {COMPANY_FIELDS.map((field) => (
+            <Field key={field.key} label={field.label} maxLength={field.max} disabled={disabled}
+              type={field.key === 'pec' ? 'email' : 'text'} value={data[field.key]}
+              onChange={(value) => change({ [field.key]: value })} />
+          ))}
+          <Field label="Indirizzo per i resi" maxLength={300} disabled={disabled}
+            value={data.return_address}
+            onChange={(return_address) => change({ return_address })} />
         </div>
         <h2>Barra annunci</h2>
         <div className={styles.fields}>
@@ -455,6 +477,44 @@ export function ShippingEditor({ canWrite }: { canWrite: boolean }) {
         </div>
         <Status error={error} notice={notice} />
         <SaveButton canWrite={canWrite} pending={pending} label="Salva spedizioni e resi" />
+      </form>
+    </div>
+  );
+}
+
+export function TermsEditor({ canWrite }: { canWrite: boolean }) {
+  const { data, error, notice, pending, change, save, reload } =
+    useRecord<TermsData>(adminSiteContentApi.terms);
+  if (!data) return <LoadState error={error} onRetry={reload} />;
+  const disabled = !canWrite || pending;
+
+  function submit(event: FormEvent) {
+    event.preventDefault();
+    if (!data) return;
+    void save(() => adminSiteContentApi.saveTerms(data));
+  }
+
+  return (
+    <div className={styles.editor}>
+      <p className={styles.help}>
+        Se il campo è vuoto il sito mostra il testo predefinito, che è una bozza: fallo controllare da
+        un legale. Una riga vuota inizia un paragrafo; una riga che comincia con ## è un titolo. I dati
+        dell&apos;azienda (scheda Impostazioni) compaiono automaticamente in cima.
+      </p>
+      <form className={styles.card} onSubmit={submit}>
+        <h2>Condizioni di vendita</h2>
+        {canWrite && !data.body && (
+          <Button type="button" variant="secondary" disabled={pending}
+            onClick={() => change({ body: DEFAULT_TERMS })}>
+            Parti dal testo predefinito
+          </Button>
+        )}
+        <div className={styles.fields}>
+          <Field label="Testo" rows={22} maxLength={30000} disabled={disabled} value={data.body}
+            placeholder={DEFAULT_TERMS} onChange={(body) => change({ body })} />
+        </div>
+        <Status error={error} notice={notice} />
+        <SaveButton canWrite={canWrite} pending={pending} label="Salva condizioni di vendita" />
       </form>
     </div>
   );

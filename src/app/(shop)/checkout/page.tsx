@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
+import ProductPhoto from '@/components/product/ProductPhoto';
 import { useCart } from '@/contexts/CartContext';
 import StripeCheckoutForm from '@/components/stripe/StripeCheckoutForm';
 import styles from './page.module.css';
@@ -43,7 +43,8 @@ export default function CheckoutPage() {
   }, [cart, router]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData(prev => ({ ...prev, [e.target.name]: e.target.value }));
+    const { name, value } = e.target;
+    setFormData(prev => ({ ...prev, [name]: name === 'province' ? value.toUpperCase() : value }));
   };
 
   return (
@@ -58,7 +59,7 @@ export default function CheckoutPage() {
               <h3 className={styles.sectionTitle}>Contatto</h3>
               <input
                 className={styles.input}
-                name="email"
+                name="email" aria-label="Email" autoComplete="email"
                 type="email"
                 placeholder="Email"
                 value={formData.email}
@@ -71,17 +72,17 @@ export default function CheckoutPage() {
             <div className={styles.formGroup}>
               <h3 className={styles.sectionTitle}>Spedizione</h3>
               <div className={styles.row}>
-                <input className={styles.input} name="firstName" placeholder="Nome" value={formData.firstName} onChange={handleChange} required />
-                <input className={styles.input} name="lastName" placeholder="Cognome" value={formData.lastName} onChange={handleChange} required />
+                <input className={styles.input} name="firstName" aria-label="Nome" autoComplete="given-name" placeholder="Nome" value={formData.firstName} onChange={handleChange} required />
+                <input className={styles.input} name="lastName" aria-label="Cognome" autoComplete="family-name" placeholder="Cognome" value={formData.lastName} onChange={handleChange} required />
               </div>
-              <input className={styles.input} name="address" placeholder="Indirizzo" value={formData.address} onChange={handleChange} required />
+              <input className={styles.input} name="address" aria-label="Indirizzo" autoComplete="street-address" placeholder="Indirizzo" value={formData.address} onChange={handleChange} required />
               <div className={styles.row}>
-                <input className={styles.input} name="city" placeholder="Città" value={formData.city} onChange={handleChange} required />
-                <input className={styles.input} name="province" placeholder="Provincia" value={formData.province} onChange={handleChange} maxLength={2} />
+                <input className={styles.input} name="city" aria-label="Città" autoComplete="address-level2" placeholder="Città" value={formData.city} onChange={handleChange} required />
+                <input className={styles.input} name="province" placeholder="Provincia (es. MI)" aria-label="Provincia" value={formData.province} onChange={handleChange} maxLength={2} autoComplete="address-level1" style={{ textTransform: 'uppercase' }} required />
               </div>
               <div className={styles.row}>
-                <input className={styles.input} name="postalCode" placeholder="CAP" value={formData.postalCode} onChange={handleChange} required maxLength={5} />
-                <input className={styles.input} name="phone" placeholder="Telefono" value={formData.phone} onChange={handleChange} type="tel" />
+                <input className={styles.input} name="postalCode" aria-label="CAP" autoComplete="postal-code" inputMode="numeric" placeholder="CAP" value={formData.postalCode} onChange={handleChange} required maxLength={5} />
+                <input className={styles.input} name="phone" aria-label="Telefono" autoComplete="tel" placeholder="Telefono" value={formData.phone} onChange={handleChange} type="tel" />
               </div>
             </div>
 
@@ -100,7 +101,7 @@ export default function CheckoutPage() {
           {items.map((item) => (
             <div key={item.id} className={styles.summaryItem}>
               <div className={styles.summaryThumb}>
-                <Image
+                <ProductPhoto
                   src={item.variant.image_url || `/products/${item.variant.product_slug}.jpg`}
                   alt={item.variant.product_name}
                   fill

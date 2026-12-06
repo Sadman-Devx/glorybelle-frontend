@@ -100,12 +100,18 @@
   padding: 0 20px;
 }
 
-.logoText {
-  font-family: var(--font-display);
-  font-size: 22px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  color: var(--ink);
+.logo { display: flex; align-items: center; }
+
+.logoImg {
+  display: block;
+  width: 172px;
+  height: auto;
+}
+
+/* Narrow desktop: leave air between the wordmark and the menu. */
+@media (min-width: 1024px) and (max-width: 1199px) {
+  .logoImg { width: 148px; }
+  .logo { padding: 0 12px; }
 }
 
 /* Utility icons */
@@ -190,7 +196,8 @@
   .hamburger { display: flex; }
   .icons { margin-left: 0; gap: 4px; }
   .headerInner { position: relative; }
-  .logo { position: absolute; left: 50%; transform: translateX(-50%); }
+  .logo { position: absolute; left: 50%; transform: translateX(-50%); padding: 0; }
+  .logoImg { width: 148px; }
 }
 
 /* Reduced motion */

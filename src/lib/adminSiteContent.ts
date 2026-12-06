@@ -5,6 +5,7 @@ import type {
   AtelierData,
   HomeCraftData,
   ShippingData,
+  TermsData,
   SiteSettingsData,
 } from '@/lib/siteContent';
 import type { PaginatedResponse } from '@/lib/types';
@@ -34,22 +35,17 @@ export interface AdminInstagramGrid {
   images: (AdminInstagramSlot | null)[];
 }
 
-export interface AdminTestimonial {
+export interface AdminReview {
   id: number;
-  name: string;
-  quote: string;
-  photo_asset_id: number;
-  photo: AdminContentMedia;
-  active: boolean;
+  product_name: string;
+  customer: string;
+  rating: number;
+  title: string;
+  body: string;
+  verified_purchase: boolean;
+  visible: boolean;
+  hidden_reason: string;
   created_at: string;
-  updated_at: string;
-}
-
-export interface AdminTestimonialWrite {
-  name: string;
-  quote: string;
-  photo_asset_id: number;
-  active: boolean;
 }
 
 function queryString(params: Record<string, string | number | undefined>) {
@@ -86,6 +82,8 @@ export const adminSiteContentApi = {
   saveAtelier: (data: AtelierData) => put<AtelierData>('proxy/content/atelier/', data),
   shipping: () => adminApi.request<ShippingData>('proxy/content/shipping/'),
   saveShipping: (data: ShippingData) => put<ShippingData>('proxy/content/shipping/', data),
+  terms: () => adminApi.request<TermsData>('proxy/content/terms/'),
+  saveTerms: (data: TermsData) => put<TermsData>('proxy/content/terms/', { body: data.body }),
   settings: () => adminApi.request<SiteSettingsData>('proxy/content/settings/'),
   saveSettings: (data: SiteSettingsData) =>
     adminApi.request<SiteSettingsData>('proxy/content/settings/', {
@@ -127,27 +125,13 @@ export const adminSiteContentApi = {
       method: 'PUT',
       body: JSON.stringify({ link, image_asset_ids: imageAssetIds }),
     }),
-  testimonials: (search: string, page: number) => {
-    const query = queryString({
-      search,
-      page,
-      page_size: 25,
-      ordering: '-created_at',
-    });
-    return adminApi.request<PaginatedResponse<AdminTestimonial>>(
-      `proxy/content/testimonials/?${query}`,
-    );
+  reviews: (search: string, page: number) => {
+    const query = queryString({ search, page, page_size: 25 });
+    return adminApi.request<PaginatedResponse<AdminReview>>(`proxy/content/reviews/?${query}`);
   },
-  createTestimonial: (data: AdminTestimonialWrite) =>
-    adminApi.request<AdminTestimonial>('proxy/content/testimonials/', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    }),
-  updateTestimonial: (id: number, data: Partial<AdminTestimonialWrite>) =>
-    adminApi.request<AdminTestimonial>(`proxy/content/testimonials/${id}/`, {
+  setReviewVisibility: (id: number, visible: boolean, hidden_reason = '') =>
+    adminApi.request<AdminReview>(`proxy/content/reviews/${id}/`, {
       method: 'PATCH',
-      body: JSON.stringify(data),
+      body: JSON.stringify(visible ? { visible } : { visible, hidden_reason }),
     }),
-  deleteTestimonial: (id: number) =>
-    adminApi.request<void>(`proxy/content/testimonials/${id}/`, { method: 'DELETE' }),
 };

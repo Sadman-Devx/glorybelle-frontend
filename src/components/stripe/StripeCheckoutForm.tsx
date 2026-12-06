@@ -160,7 +160,7 @@ function CheckoutForm({ formData }: CheckoutFormProps) {
 
     // Basic client-side validation (the shipping fields live in the parent page,
     // outside this <form>, so the browser's `required` checks do not cover them).
-    const missing = (['email', 'firstName', 'lastName', 'address', 'city', 'postalCode'] as const)
+    const missing = (['email', 'firstName', 'lastName', 'address', 'city', 'province', 'postalCode'] as const)
       .some((key) => !formData[key].trim());
     if (missing) {
       setError('Compila tutti i campi obbligatori di contatto e spedizione.');
@@ -285,6 +285,14 @@ function CheckoutForm({ formData }: CheckoutFormProps) {
         </p>
       </div>
 
+      <p className={styles.legal}>
+        Prima di ordinare leggi le{' '}
+        <a href="/condizioni-di-vendita" target="_blank" rel="noopener">Condizioni di vendita</a> (con
+        le informazioni sul <a href="/recesso" target="_blank" rel="noopener">diritto di recesso</a>) e
+        l&apos;<a href="/privacy" target="_blank" rel="noopener">Informativa privacy</a>. Inviando
+        l&apos;ordine accetti le condizioni di vendita.
+      </p>
+
       <button
         type="submit"
         className={`btn btn-primary ${styles.submitBtn}`}
@@ -292,7 +300,7 @@ function CheckoutForm({ formData }: CheckoutFormProps) {
       >
         {submitting
           ? 'Elaborazione…'
-          : `Paga €${parseFloat(total).toFixed(2)}`}
+          : `Ordina e paga €${parseFloat(total).toFixed(2)}`}
       </button>
     </form>
   );

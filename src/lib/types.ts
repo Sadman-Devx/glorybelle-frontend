@@ -104,13 +104,6 @@ export interface PublicInstagramGrid {
   images: PublicInstagramImage[];
 }
 
-export interface PublicTestimonial {
-  id: number;
-  name: string;
-  quote: string;
-  photo_url: string;
-}
-
 // ── Cart ──
 
 export interface CartItem {
@@ -152,6 +145,7 @@ export interface OrderItem {
   id: number;
   product_name: string;
   variant_info: string;
+  product_slug?: string;
   quantity: number;
   unit_price: string;
   line_total: string;
@@ -232,11 +226,33 @@ export interface WishlistItem {
 
 export interface Review {
   id: number;
-  user_name: string;
-  rating: 1 | 2 | 3 | 4 | 5;
+  /** "Anna R." — never a username or e-mail address. */
+  author: string;
+  rating: number;
   title: string;
   body: string;
+  verified_purchase: boolean;
+  product_name: string;
+  product_slug: string;
   created_at: string;
+}
+
+export interface ReviewSummary {
+  count: number;
+  /** Mean of all visible reviews; `null` when there are none. */
+  average: number | null;
+}
+
+export interface ReviewPage {
+  count: number;
+  next: string | null;
+  results: Review[];
+  summary: ReviewSummary;
+}
+
+export interface ReviewEligibility {
+  can_review: boolean;
+  reason: 'already_reviewed' | 'not_purchased' | null;
 }
 
 // ── Payments ──

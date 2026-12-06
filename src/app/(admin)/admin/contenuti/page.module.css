@@ -110,6 +110,7 @@
 
 .search input,
 .field input,
+.field select,
 .field textarea {
   width: 100%;
   min-height: 42px;

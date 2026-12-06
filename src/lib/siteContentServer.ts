@@ -6,6 +6,7 @@ import {
   withHomeCraftDefaults,
   withSettingsDefaults,
   type ShippingData,
+  type TermsData,
 } from './siteContent';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -13,7 +14,7 @@ const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
 async function getContent<T>(path: string): Promise<T | null> {
   try {
     const res = await fetch(`${API_BASE}/api/site-content/${path}`, {
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json', 'Accept-Language': 'it' },
       next: { revalidate: 60 },
     });
     return res.ok ? ((await res.json()) as T) : null;
@@ -40,4 +41,8 @@ export async function fetchAtelier() {
 
 export async function fetchShipping(): Promise<ShippingData> {
   return { ...BLANK_SHIPPING, ...(await getContent<ShippingData>('shipping/')) };
+}
+
+export async function fetchTerms(): Promise<TermsData> {
+  return { body: '', updated_at: null, ...(await getContent<TermsData>('terms/')) };
 }

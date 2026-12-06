@@ -1,9 +1,9 @@
 import type {
   PaginatedResponse, Product, ProductFacet,
   ProductListItem, Category, Cart, Order,
-  User, Address, AuthTokens, WishlistItem, Review, CheckoutResponse, FirstPurchaseDiscount,
+  User, Address, AuthTokens, WishlistItem, Review, ReviewEligibility, ReviewPage, CheckoutResponse, FirstPurchaseDiscount,
   EnquirySubmission, EnquirySubmissionResponse,
-  PublicHeroImage, PublicInstagramGrid, PublicTestimonial,
+  PublicHeroImage, PublicInstagramGrid,
 } from './types';
 
 const API_BASE = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000';
@@ -284,6 +284,8 @@ async function apiFetch<T>(endpoint: string, options: ApiRequestOptions = {}): P
   const send = (token: string | null) => {
     const headers: Record<string, string> = {
       'Content-Type': 'application/json',
+      // The shop is Italian only, whatever language the browser prefers.
+      'Accept-Language': 'it',
       ...(options.headers as Record<string, string>),
     };
     if (token) headers['Authorization'] = `Bearer ${token}`;
@@ -537,37 +539,30 @@ export const wishlist = {
 };
 
 /* Reviews — nested under the product slug on the backend */
-interface RawReview {
-  id: number;
-  username: string;
-  first_name: string;
-  rating: Review['rating'];
-  title: string;
-  body: string;
-  created_at: string;
-}
-const toReview = (r: RawReview): Review => ({
-  id: r.id,
-  user_name: r.first_name || r.username,
-  rating: r.rating,
-  title: r.title,
-  body: r.body,
-  created_at: r.created_at,
-});
-
 export const reviews = {
-  list: async (productSlug: string): Promise<Review[]> =>
-    unwrap(await apiFetch<RawReview[] | PaginatedResponse<RawReview>>(`/api/products/${productSlug}/reviews/`)).map(toReview),
-  create: async (
-    productSlug: string,
-    data: { rating: number; title: string; body: string },
-  ): Promise<Review> => {
-    const res = await apiFetch<{ message: string; review: RawReview }>(
-      `/api/products/${productSlug}/reviews/create/`,
-      { method: 'POST', body: JSON.stringify(data) },
-    );
-    return toReview(res.review);
-  },
+  list: (productSlug: string, page = 1) =>
+    apiFetch<ReviewPage>(`/api/products/${productSlug}/reviews/?page=${page}`, { cache: 'no-store' }),
+  eligibility: (productSlug: string) =>
+    apiFetch<ReviewEligibility>(`/api/products/${productSlug}/reviews/eligibility/`),
+  create: (productSlug: string, data: { rating: number; title: string; body: string }) =>
+    apiFetch<{ message: string; review: Review }>(`/api/products/${productSlug}/reviews/create/`, {
+      method: 'POST', body: JSON.stringify(data),
+    }),
+};
+
+export interface WithdrawalReceipt {
+  reference: number | null;
+  submitted_at?: string;
+  message?: string;
+  receipt_sent?: boolean;
+}
+
+/* Online withdrawal ("recesso"), open to guests too. */
+export const withdrawal = {
+  send: (data: { name: string; order_number: string; email: string; items: string; website: string }) =>
+    apiFetch<WithdrawalReceipt>('/api/withdrawal/', {
+      method: 'POST', body: JSON.stringify({ ...data, confirm: true }),
+    }),
 };
 
 export const newsletter = {
@@ -603,10 +598,4 @@ export const siteContent = {
     return response.results;
   },
   instagram: () => apiFetch<PublicInstagramGrid>('/api/site-content/instagram/'),
-  testimonials: async (): Promise<PublicTestimonial[]> => {
-    const response = await apiFetch<PaginatedResponse<PublicTestimonial>>(
-      '/api/site-content/testimonials/?page_size=100',
-    );
-    return response.results;
-  },
 };

@@ -153,7 +153,7 @@ async function deliverPaymentSucceeded(request: APIRequestContext, paymentIntent
 
 async function payAndConfirm(page: Page, request: APIRequestContext) {
   const checkout = page.waitForResponse((r) => r.url().endsWith('/api/checkout/') && r.request().method() === 'POST');
-  await page.getByRole('button', { name: /^Paga €/ }).click();
+  await page.getByRole('button', { name: /^Ordina e paga €/ }).click();
   const payload = await (await checkout).json();
   await page.waitForURL(/\/checkout\/conferma\?order=/);
   await deliverPaymentSucceeded(request, payload.payment_intent_id);
@@ -196,7 +196,7 @@ test.describe('checkout retry', () => {
       });
     });
 
-    const payButton = () => page.getByRole('button', { name: /^Paga €/ });
+    const payButton = () => page.getByRole('button', { name: /^Ordina e paga €/ });
     await payButton().click();
     await expect(alertOf(page)).toContainText('Errore durante il checkout');
     await payButton().click();
@@ -260,7 +260,7 @@ test.describe('cart + guest checkout', () => {
 
     let checkoutCalls = 0;
     page.on('request', (r) => { if (r.url().endsWith('/api/checkout/')) checkoutCalls++; });
-    await page.getByRole('button', { name: /^Paga €/ }).click();
+    await page.getByRole('button', { name: /^Ordina e paga €/ }).click();
     await expect(alertOf(page)).toContainText('Compila tutti i campi');
     expect(checkoutCalls).toBe(0);
   });
@@ -271,7 +271,7 @@ test.describe('cart + guest checkout', () => {
     await addToCartViaUi(page, product);
     await page.goto('/checkout');
     await fillCheckout(page, `decl_${randomUUID().slice(0, 8)}@example.com`);
-    await page.getByRole('button', { name: /^Paga €/ }).click();
+    await page.getByRole('button', { name: /^Ordina e paga €/ }).click();
     await expect(alertOf(page)).toContainText('declined');
     await expect(page).toHaveURL(/\/checkout$/);
   });
@@ -339,7 +339,7 @@ test.describe('welcome discount (10% on ONE product, automatic)', () => {
     await page.getByLabel('Chiudi carrello').click();
     await page.goto('/checkout');
     await expect(page.getByTestId('checkout-discount')).toBeVisible();
-    await expect(page.getByRole('button', { name: new RegExp(`^Paga €${parseFloat(cart.total_after_discount).toFixed(2)}$`) })).toBeVisible();
+    await expect(page.getByRole('button', { name: new RegExp(`^Ordina e paga €${parseFloat(cart.total_after_discount).toFixed(2)}$`) })).toBeVisible();
 
     await fillCheckout(page, user.email);
     const order = await payAndConfirm(page, request);

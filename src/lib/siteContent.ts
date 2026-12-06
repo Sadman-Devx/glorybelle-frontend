@@ -10,7 +10,35 @@ export interface SiteSettingsData {
   contact_email: string;
   contact_phone: string;
   contact_hours: string;
+  /** With country code; blank = the floating button leads to the contact page. */
+  whatsapp_number: string;
   announcements: string[];
+  /* Seller identification: published only when the owner has filled it in. */
+  legal_name: string;
+  registered_address: string;
+  vat_number: string;
+  rea_number: string;
+  share_capital: string;
+  pec: string;
+  return_address: string;
+}
+
+export const COMPANY_FIELDS = [
+  { key: 'legal_name', label: 'Ragione sociale', max: 200 },
+  { key: 'registered_address', label: 'Sede legale', max: 300 },
+  { key: 'vat_number', label: 'P. IVA', max: 30 },
+  { key: 'rea_number', label: 'REA', max: 60 },
+  { key: 'share_capital', label: 'Capitale sociale', max: 60 },
+  { key: 'pec', label: 'PEC', max: 254 },
+] as const;
+
+/** "Label: value" for every company detail that has been entered. */
+export function companyDetails(settings: SiteSettingsData) {
+  return COMPANY_FIELDS.filter((field) => settings[field.key]).map((field) => ({
+    key: field.key,
+    label: field.label,
+    value: settings[field.key],
+  }));
 }
 
 export interface AboutValue {
@@ -32,6 +60,14 @@ export const DEFAULT_SETTINGS: SiteSettingsData = {
   contact_email: CONTACT_EMAIL,
   contact_phone: CONTACT_PHONE,
   contact_hours: 'Lun – Sab, 9:00 – 19:00',
+  whatsapp_number: '',
+  legal_name: '',
+  registered_address: '',
+  vat_number: '',
+  rea_number: '',
+  share_capital: '',
+  pec: '',
+  return_address: '',
   announcements: [
     'Artigianato italiano dal 1987 — Ogni pezzo racconta una storia',
     'Spedizione assicurata gratuita in tutta Italia',
@@ -69,11 +105,27 @@ export function phoneHref(phone: string): string {
   return `tel:${phone.replace(/[^+\d]/g, '')}`;
 }
 
+/** Chat link, or `null` until a usable number has been saved. */
+export function whatsappHref(number: string): string | null {
+  const digits = number.replace(/\D/g, '');
+  if (digits.length < 8) return null;
+  const greeting = encodeURIComponent('Buongiorno, vorrei un consiglio su un gioiello GLORYBELLE.');
+  return `https://wa.me/${digits}?text=${greeting}`;
+}
+
 export function withSettingsDefaults(data?: Partial<SiteSettingsData> | null): SiteSettingsData {
   return {
     contact_email: data?.contact_email || DEFAULT_SETTINGS.contact_email,
     contact_phone: data?.contact_phone || DEFAULT_SETTINGS.contact_phone,
     contact_hours: data?.contact_hours || DEFAULT_SETTINGS.contact_hours,
+    whatsapp_number: data?.whatsapp_number || '',
+    legal_name: data?.legal_name || '',
+    registered_address: data?.registered_address || '',
+    vat_number: data?.vat_number || '',
+    rea_number: data?.rea_number || '',
+    share_capital: data?.share_capital || '',
+    pec: data?.pec || '',
+    return_address: data?.return_address || '',
     announcements: data?.announcements?.length ? data.announcements : DEFAULT_SETTINGS.announcements,
   };
 }
@@ -223,4 +275,10 @@ export const DEFAULT_SHIPPING: ShippingData = {
 /** Plain text to paragraphs: a blank line starts a new one. */
 export function paragraphs(text: string): string[] {
   return text.split(/\n\s*\n/).map((part) => part.trim()).filter(Boolean);
+}
+
+export interface TermsData {
+  /** Blank = DEFAULT_TERMS. Paragraphs split by blank lines; "## " starts a heading. */
+  body: string;
+  updated_at: string | null;
 }

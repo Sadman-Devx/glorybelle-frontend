@@ -1,5 +1,4 @@
 import HeroSticky from '@/components/hero/HeroSticky';
-import HeroStats from '@/components/hero/HeroStats';
 import TrustStrip from '@/components/ui/TrustStrip';
 import BestsellerCarousel from '@/components/product/BestsellerCarousel';
 import CollectionCards from '@/components/collection/CollectionCards';
@@ -7,17 +6,16 @@ import RevealOnScroll from '@/components/animation/RevealOnScroll';
 import CraftSection from '@/components/home/CraftSection';
 import Link from 'next/link';
 import Stamps from '@/components/ui/Stamps';
-import Testimonials from '@/components/social/Testimonials';
+import CustomerReviews from '@/components/reviews/CustomerReviews';
 import InstagramGrid from '@/components/social/InstagramGrid';
 import styles from './page.module.css';
+
+export const metadata = { alternates: { canonical: '/' } };
 
 export default function HomePage() {
   return (
     <>
-      {/* Stats live inside the hero wrapper so they rise over the pinned background */}
-      <HeroSticky>
-        <HeroStats />
-      </HeroSticky>
+      <HeroSticky />
       <TrustStrip />
 
       <section className={`section ${styles.collections}`}>
@@ -83,8 +81,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Testimonials — dark split layout (design.md §4.6 row 5) */}
-      <Testimonials />
+      {/* Latest reviews from verified buyers */}
+      <CustomerReviews />
 
       {/* Instagram grid — 4-col 0 radius (design.md §4.6 row 6) */}
       <InstagramGrid />

@@ -1,10 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import SellerDetails from '@/components/legal/SellerDetails';
 import PageShell from '@/components/ui/PageShell';
 import PageHeader from '@/components/ui/PageHeader';
 import Prose from '@/components/ui/Prose';
 import styles from '@/components/ui/Prose.module.css';
-import { SITE_NAME } from '@/lib/siteConfig';
 import { fetchSiteSettings } from '@/lib/siteContentServer';
 
 export const metadata: Metadata = {
@@ -19,7 +19,8 @@ export const metadata: Metadata = {
  * cookies/analytics actually in use) before the site goes live.
  */
 export default async function PrivacyPage() {
-  const { contact_email: contactEmail } = await fetchSiteSettings();
+  const settings = await fetchSiteSettings();
+  const contactEmail = settings.contact_email;
 
   return (
     <PageShell narrow>
@@ -28,14 +29,15 @@ export default async function PrivacyPage() {
         title="Informativa sulla privacy"
         lead="Ti spieghiamo in modo semplice quali dati personali trattiamo, perché lo facciamo e quali sono i tuoi diritti."
       />
-      <p className={styles.meta}>Ultimo aggiornamento: novembre 2026</p>
+      <p className={styles.meta}>Ultimo aggiornamento: dicembre 2026</p>
 
       <Prose>
         <h2>1. Titolare del trattamento</h2>
         <p>
-          Il titolare del trattamento è {SITE_NAME}. Per qualsiasi domanda sul trattamento dei tuoi
-          dati puoi scriverci a <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
+          Il titolare del trattamento è il venditore indicato qui sotto. Per qualsiasi domanda sul
+          trattamento dei tuoi dati puoi scriverci a <a href={`mailto:${contactEmail}`}>{contactEmail}</a>.
         </p>
+        <SellerDetails settings={settings} />
 
         <h2>2. Quali dati raccogliamo</h2>
         <ul>
@@ -57,6 +59,14 @@ export default async function PrivacyPage() {
           <li>
             <strong>Messaggi</strong>: le informazioni che ci invii tramite la pagina Contatti o
             per richiedere un gioiello su misura.
+          </li>
+          <li>
+            <strong>Recensioni</strong>: valutazione e testo che scrivi, pubblicati con il tuo nome e
+            l&apos;iniziale del cognome.
+          </li>
+          <li>
+            <strong>Recesso</strong>: nome, email, numero d&apos;ordine e contenuto della
+            dichiarazione, con data e ora.
           </li>
           <li>
             <strong>Dati tecnici</strong>: informazioni necessarie al funzionamento del sito (ad

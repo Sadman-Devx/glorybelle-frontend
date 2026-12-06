@@ -7,7 +7,7 @@ import { AuthProvider } from '@/contexts/AuthContext';
 import { WishlistProvider } from '@/lib/hooks/useWishlist';
 import CartDrawer from '@/components/cart/CartDrawer';
 import Toast from '@/components/ui/Toast';
-import ConciergeChat from '@/components/chat/ConciergeChat';
+import ContactButton from '@/components/chat/ContactButton';
 import { SiteSettingsProvider } from '@/contexts/SiteSettingsContext';
 import { fetchSiteSettings } from '@/lib/siteContentServer';
 
@@ -26,13 +26,14 @@ export const metadata: Metadata = {
   openGraph: {
     type: 'website',
     locale: 'it_IT',
-    url: siteUrl,
+    images: [{ url: '/brand/share.png', width: 1200, height: 630, alt: 'Glorybelle' }],
     siteName: 'GLORYBELLE',
     title: 'GLORYBELLE | Gioielleria Artigianale Italiana',
     description: 'Gioielli artigianali italiani in oro 18K e argento 925. Ogni pezzo è realizzato a mano con pietre tracciabili.',
   },
   twitter: {
     card: 'summary_large_image',
+    images: ['/brand/share.png'],
     title: 'GLORYBELLE | Gioielleria Artigianale Italiana',
     description: 'Gioielli artigianali italiani in oro 18K e argento 925.',
   },
@@ -46,9 +47,6 @@ export const metadata: Metadata = {
       'max-snippet': -1,
       'max-video-preview': -1,
     },
-  },
-  alternates: {
-    canonical: siteUrl,
   },
 };
 
@@ -71,7 +69,7 @@ export default async function ShopLayout({ children }: { children: React.ReactNo
             <Footer />
             <CartDrawer />
             <Toast />
-            <ConciergeChat />
+            <ContactButton />
           </WishlistProvider>
         </CartProvider>
 

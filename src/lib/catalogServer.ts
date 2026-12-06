@@ -28,7 +28,7 @@ class CatalogFetchError extends Error {
 
 async function getJson<T>(path: string, cacheable = true): Promise<T> {
   const res = await fetch(API_BASE + path, {
-    headers: { Accept: 'application/json' },
+    headers: { Accept: 'application/json', 'Accept-Language': 'it' },
     ...(cacheable ? { next: { revalidate: REVALIDATE_SECONDS } } : { cache: 'no-store' as const }),
   });
   if (!res.ok) throw new CatalogFetchError(res.status);

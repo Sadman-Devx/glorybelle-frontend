@@ -2,10 +2,14 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import { useSiteSettings } from '@/contexts/SiteSettingsContext';
 import { newsletter } from '@/lib/api';
+import { companyDetails } from '@/lib/siteContent';
 import styles from './Footer.module.css';
+import Logo from '@/components/ui/Logo';
 
 export default function Footer() {
+  const company = companyDetails(useSiteSettings());
   const [email, setEmail] = useState('');
   const [status, setStatus] = useState<'idle' | 'submitting' | 'success' | 'error'>('idle');
 
@@ -25,7 +29,7 @@ export default function Footer() {
     <footer className={styles.footer}>
       <div className={`container ${styles.footerInner}`}>
         <div className={styles.col}>
-          <span className={styles.brand}>GLORYBELLE</span>
+          <Logo light className={styles.brand} />
           <p className={styles.brandDesc}>
             Gioielleria artigianale italiana. Ogni pezzo e realizzato a mano
             con passione e precisione, dal 1987.
@@ -45,8 +49,11 @@ export default function Footer() {
           <h4 className={styles.colTitle}>Informazioni</h4>
           <Link href="/about" className={styles.footerLink}>Chi siamo</Link>
           <Link href="/contact" className={styles.footerLink}>Contattaci</Link>
+          <Link href="/recensioni" className={styles.footerLink}>Recensioni</Link>
           <Link href="/shipping" className={styles.footerLink}>Spedizioni e resi</Link>
+          <Link href="/condizioni-di-vendita" className={styles.footerLink}>Condizioni di vendita</Link>
           <Link href="/privacy" className={styles.footerLink}>Privacy</Link>
+          <Link href="/recesso" className={styles.withdraw}>Recedi dal contratto qui</Link>
         </div>
 
         <div className={styles.col}>
@@ -88,6 +95,11 @@ export default function Footer() {
 
       <div className={styles.bottomBar}>
         <div className="container">
+          {company.length > 0 && (
+            <p className={styles.company}>
+              {company.map((item) => `${item.label}: ${item.value}`).join(' · ')}
+            </p>
+          )}
           <p className={styles.copyright}>
             &copy; {new Date().getFullYear()} GLORYBELLE. Tutti i diritti riservati.
           </p>

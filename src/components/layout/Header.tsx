@@ -8,6 +8,7 @@ import MobileNav from '@/components/nav/MobileNav';
 import SearchForm from '@/components/nav/SearchForm';
 import { useSiteSettings } from '@/contexts/SiteSettingsContext';
 import styles from './Header.module.css';
+import Logo from '@/components/ui/Logo';
 
 // Categories with mega menu support (P1 fix #19)
 const MEGA_CATEGORIES = [
@@ -102,7 +103,7 @@ export default function Header() {
           </nav>
 
           <Link href="/" className={styles.logo}>
-            <span className={styles.logoText}>GLORYBELLE</span>
+            <Logo className={styles.logoImg} />
           </Link>
 
           <nav className={styles.navRight}>

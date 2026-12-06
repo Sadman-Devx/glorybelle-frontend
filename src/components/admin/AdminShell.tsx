@@ -9,6 +9,7 @@ import Badge from './Badge';
 import Button from './Button';
 import AdminGuard from './AdminGuard';
 import styles from './AdminShell.module.css';
+import Logo from '@/components/ui/Logo';
 
 type AdminNavItem = {
   href: string;
@@ -139,7 +140,9 @@ export default function AdminShell({ children }: { children: React.ReactNode }) 
               <span />
               <span />
             </button>
-            <Link href="/admin" className={styles.brand}>GLORYBELLE</Link>
+            <Link href="/admin" className={styles.brand}>
+              <Logo className={styles.brandLogo} />
+            </Link>
             <span className={styles.brandDivider} aria-hidden="true" />
             <span className={styles.adminLabel}>Atelier · Gestione</span>
           </div>

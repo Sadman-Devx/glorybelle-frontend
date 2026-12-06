@@ -8,6 +8,7 @@ import Toast from '@/components/admin/Toast';
 import { AdminApiError } from '@/lib/adminApi';
 import { useAdminAuth } from '@/contexts/AdminAuthContext';
 import styles from './page.module.css';
+import Logo from '@/components/ui/Logo';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -71,7 +72,7 @@ export default function AdminLoginPage() {
   return (
     <div className={styles.page}>
       <div className={styles.card}>
-        <div className={styles.brandMark} aria-hidden="true">G</div>
+        <Logo className={styles.brandLogo} />
         <span className="eyebrow eyebrow-line">Area riservata</span>
         <h1>Accesso staff</h1>
         <p className={styles.intro}>

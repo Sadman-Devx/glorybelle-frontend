@@ -16,13 +16,10 @@
 }
 
 .brand {
-  font-family: var(--font-display);
-  font-size: 20px;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  color: white;
   display: block;
-  margin-bottom: 14px;
+  width: 180px;
+  height: auto;
+  margin-bottom: 18px;
 }
 
 .brandDesc {
@@ -91,6 +88,30 @@
   padding: 20px 0;
   border-top: 1px solid rgba(255, 255, 255, 0.1);
 }
+
+.company {
+  margin-bottom: 8px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: rgba(255, 255, 255, 0.65);
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+/* The withdrawal function has to stay clearly visible. */
+.withdraw {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: 18px;
+  padding: 10px 16px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 700;
+  color: white;
+}
+
+.withdraw:hover { background: rgba(255, 255, 255, 0.12); }
 
 .copyright {
   font-size: 12px;

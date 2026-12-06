@@ -303,7 +303,22 @@ export default function EnquiryDetail({ enquiryId }: { enquiryId: string }) {
                 <dd><a href={`mailto:${enquiry.email}`}>{enquiry.email}</a></dd>
               </div>
               <div><dt>Argomento</dt><dd>{enquiry.topic_label}</dd></div>
-              <div><dt>Tipo Atelier</dt><dd>{atelierTypeLabel(enquiry.atelier_type)}</dd></div>
+              {enquiry.topic === 'recesso' ? (
+                <>
+                  <div><dt>Numero ordine</dt><dd>{enquiry.order_reference}</dd></div>
+                  <div>
+                    <dt>Ricevuta al cliente</dt>
+                    <dd>
+                      {enquiry.ack_sent_at
+                        ? formatAdminDate(enquiry.ack_sent_at, true)
+                        : 'NON inviata: inviala a mano'}
+                    </dd>
+                  </div>
+                  <div><dt>Ricevuto il</dt><dd>{formatAdminDate(enquiry.created_at, true)}</dd></div>
+                </>
+              ) : (
+                <div><dt>Tipo Atelier</dt><dd>{atelierTypeLabel(enquiry.atelier_type)}</dd></div>
+              )}
               <div><dt>Assegnata a</dt><dd>{enquiry.assigned_to_name || 'Non assegnata'}</dd></div>
               <div><dt>Ultimo aggiornamento</dt><dd>{formatAdminDate(enquiry.updated_at, true)}</dd></div>
             </dl>

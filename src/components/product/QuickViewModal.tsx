@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
+import ProductPhoto from '@/components/product/ProductPhoto';
 import Link from 'next/link';
 import { catalog } from '@/lib/api';
 import { useCart } from '@/contexts/CartContext';
@@ -97,7 +97,7 @@ export default function QuickViewModal({ slug, preferredMetal, onClose }: QuickV
           <div className={styles.grid}>
             {/* Image column */}
             <div className={styles.imageCol}>
-              <Image
+              <ProductPhoto
                 src={primaryImage}
                 alt={product.name}
                 fill

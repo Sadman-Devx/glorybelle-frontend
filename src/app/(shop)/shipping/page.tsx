@@ -95,6 +95,11 @@ export default async function ShippingPage() {
           </ol>
         )}
 
+        <p>
+          Per il diritto di recesso di legge puoi usare la funzione online{' '}
+          <Link href="/recesso">Recedi dal contratto qui</Link>.
+        </p>
+
         <h3>Gioielli su misura</h3>
         {page.custom_text ? (
           <Paragraphs text={page.custom_text} />

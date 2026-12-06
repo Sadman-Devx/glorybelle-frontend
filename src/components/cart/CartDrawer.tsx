@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
-import Image from 'next/image';
+import ProductPhoto from '@/components/product/ProductPhoto';
 import { useCart } from '@/contexts/CartContext';
 import Link from 'next/link';
 import { lockBodyScroll } from '@/lib/scrollLock';
@@ -79,7 +79,7 @@ export default function CartDrawer() {
                 <div key={item.id} className={styles.item}>
                   {/* Product thumbnail */}
                   <div className={styles.itemImage}>
-                    <Image
+                    <ProductPhoto
                       src={item.variant.image_url || `/products/${item.variant.product_slug}.jpg`}
                       alt={item.variant.product_name}
                       fill
@@ -154,7 +154,7 @@ export default function CartDrawer() {
                   </div>
                 </>
               )}
-              <p className={styles.sub}>Spedizione e tasse calcolate al checkout</p>
+              <p className={styles.sub}>Spedizione assicurata gratuita in tutta Italia</p>
               <Link href="/checkout" className={`btn btn-primary ${styles.checkoutBtn}`} onClick={closeDrawer}>
                 Procedi al Checkout
               </Link>

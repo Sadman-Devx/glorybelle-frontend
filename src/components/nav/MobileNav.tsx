@@ -10,6 +10,7 @@ import SearchForm from '@/components/nav/SearchForm';
 import { useSiteSettings } from '@/contexts/SiteSettingsContext';
 import { phoneHref } from '@/lib/siteContent';
 import styles from './MobileNav.module.css';
+import Logo from '@/components/ui/Logo';
 
 interface MobileNavProps {
   open: boolean;
@@ -82,7 +83,7 @@ export default function MobileNav({ open, onClose }: MobileNavProps) {
         {/* Header */}
         <div className={styles.header}>
           <Link href="/" className={styles.logo}>
-            GLORYBELLE
+            <Logo className={styles.logoImg} />
           </Link>
           <button
             className={styles.closeBtn}

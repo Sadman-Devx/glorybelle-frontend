@@ -102,6 +102,11 @@ export default function OrderDetailPage() {
                       {item.variant_size ? ` · Misura ${item.variant_size}` : ''}
                     </p>
                     {item.sku && <p className={styles.itemSku}>SKU: {item.sku}</p>}
+                    {item.product_slug && ['shipped', 'delivered', 'refunded'].includes(order.status) && (
+                      <Link href={`/prodotti/${item.product_slug}#recensioni`} className={styles.reviewLink}>
+                        Scrivi una recensione →
+                      </Link>
+                    )}
                   </div>
                   <div className={styles.itemMeta}>
                     <span className={styles.itemQty}>×{item.quantity}</span>
@@ -158,6 +163,12 @@ export default function OrderDetailPage() {
                 </svg>
                 Conferma inviata a {order.email}
               </div>
+              {['paid', 'processing', 'shipped', 'delivered'].includes(order.status) && (
+                <Link href={`/recesso?ordine=${encodeURIComponent(order.order_number)}`}
+                  className={styles.reviewLink}>
+                  Recedi dal contratto qui →
+                </Link>
+              )}
             </div>
           </aside>
         </div>
