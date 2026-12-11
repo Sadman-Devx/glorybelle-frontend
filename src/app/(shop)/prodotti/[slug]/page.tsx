@@ -31,7 +31,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const result = await fetchProduct(slug);
+  // Both requests start together; the summary only needs the slug.
+  const [result, summary] = await Promise.all([fetchProduct(slug), fetchReviewSummary(slug)]);
   if (result.status === 'missing') notFound();
   const product = result.status === 'ok' ? result.product : null;
 
@@ -40,7 +41,7 @@ export default async function ProductPage({ params }: Props) {
       {product && (
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: productJsonLd(product, await fetchReviewSummary(slug)) }}
+          dangerouslySetInnerHTML={{ __html: productJsonLd(product, summary) }}
         />
       )}
       <ProductView key={slug} slug={slug} initialProduct={product} />
